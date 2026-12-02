@@ -35,7 +35,7 @@ const SKIP_HEADERS = ["role", "tier", "template", "templates", "notes", "note", 
 //       bubble = single number, counter, check
 // Tracker set for NPCs, matching the PC tracker set (Lancer Pilot Import):
 //   on the map: HP, Heat bars; Structure, Stress counters
-//   off the map until non-zero/ticked (Owl Trackers Auto-hide): Overshield, Burn, Overwatch, Activation
+//   off the map until non-zero/ticked (Owl Trackers Auto-hide): Overshield, Burn, Overwatch, Can Act
 // Armor, Evasion, E-Def, Speed, Sensors and Save are read for reference only (they're on the NPC sheet);
 // give one a type in brackets, e.g. "Armor [bubble]", to make a tracker for it.
 const KNOWN = {
@@ -47,7 +47,8 @@ const KNOWN = {
   overshield: { type: "counter", color: COLORS.blue,  label: "Overshield", offmap: true },
   burn:       { type: "counter", color: COLORS.fuchsia, label: "Burn", offmap: true },
   overwatch:  { type: "check",  color: COLORS.yellow, label: "Overwatch", offmap: true },
-  activation: { type: "check",  color: COLORS.cyan,   label: "Activation", offmap: true },
+  canact:     { type: "check",  color: COLORS.cyan,   label: "Can Act", offmap: true },
+  activation: { type: "check",  color: COLORS.cyan,   label: "Can Act", offmap: true },
   armor:      { type: "skip",   color: COLORS.lime,   label: "Armor", offmap: true },
   armour:     { type: "skip",   color: COLORS.lime,   label: "Armor", offmap: true },
   evasion:    { type: "skip",   color: COLORS.blue,   label: "Evasion", offmap: true },
@@ -66,10 +67,10 @@ const ALWAYS = [
   { name: "Overshield", color: COLORS.blue, variant: "counter", value: 0, inlineMath: false, showOnMap: false },
   { name: "Burn", color: COLORS.fuchsia, variant: "counter", value: 0, inlineMath: false, showOnMap: false },
   { name: "Overwatch", color: COLORS.yellow, variant: "checkbox", checked: false, showOnMap: false },
-  { name: "Activation", color: COLORS.cyan, variant: "checkbox", checked: false, showOnMap: false },
+  { name: "Can Act", color: COLORS.cyan, variant: "checkbox", checked: false, showOnMap: false },
 ];
 // Trackers older versions made that the NPC set no longer uses; removed on apply unless the CSV asks for them.
-const RETIRED = ["Armor", "Evasion", "E-Def", "Speed", "Sensors", "Save"];
+const RETIRED = ["Armor", "Evasion", "E-Def", "Speed", "Sensors", "Save", "Activation"]; // Activation was renamed Can Act
 
 const TYPE_WORDS = {
   bar: "bar", full: "bar", bar0: "bar0", empty: "bar0",

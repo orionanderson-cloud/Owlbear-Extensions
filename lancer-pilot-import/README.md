@@ -4,9 +4,9 @@ Imports pilots and mechs from **Comp/Con** and puts them on tokens:
 
 - **Owl Trackers** values. Always on the map: HP (green bar), Heat (red bar), Structure (green counter), Stress (red counter).
   Shown only when positive/ticked (needs the Owl Trackers Auto-hide extension): Overshield (blue), Burn (purple),
-  Overwatch (yellow checkbox), Activation (cyan checkbox). Never on the map: Overcharge (pink counter of times overcharged, 0 to 3; the Mech sheet shows the next cost:
+  Overwatch (yellow checkbox), Can Act (cyan checkbox, ticked by Lancer Activations while the mech has activations left). Never on the map: Overcharge (pink counter of times overcharged, 0 to 3; the Mech sheet shows the next cost:
   1 heat, 1d3, 1d6, 1d6+4; set it back to 0 after a rest) and a checkbox per Loading weapon (orange).
-  A pilot on foot gets HP, Overshield, Burn, Overwatch and Activation.
+  A pilot on foot gets HP, Overshield, Burn, Overwatch and Can Act.
 - A **Mech sheet** (right-click the token): stats, frame traits, core system, weapons with damage/range/tags,
   systems, talents, core bonuses, skill triggers and pilot gear, with the rules text. Trackers can be changed from the sheet.
 

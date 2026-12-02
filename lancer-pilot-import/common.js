@@ -122,7 +122,7 @@ function shrink(b) {
 const newId = (i) => `${Date.now()}-${Math.floor(Math.random() * 10000)}-${i}`;
 
 // Every tracker name this extension writes (so switching mech -> pilot removes stale ones).
-export const OUR_TRACKERS = ["HP", "Heat", "Structure", "Stress", "Overshield", "Burn", "Repairs", "Core Power", "Overcharge", "Overwatch", "Activation", "Armor", "Evasion", "E-Def", "Speed"];
+export const OUR_TRACKERS = ["HP", "Heat", "Structure", "Stress", "Overshield", "Burn", "Repairs", "Core Power", "Overcharge", "Overwatch", "Can Act", "Activation", "Armor", "Evasion", "E-Def", "Speed"];
 
 /**
  * Trackers for a build. start: "full" (HP full, Heat 0), "cc" (Comp/Con's current values),
@@ -136,7 +136,7 @@ export function trackersFor(pilot, mechId, start) {
     { name: "Overshield", color: C.blue, variant: "counter", value: c("overshield", 0), inlineMath: false, showOnMap: false },
     { name: "Burn", color: C.fuchsia, variant: "counter", value: c("burn", 0), inlineMath: false, showOnMap: false },
     { name: "Overwatch", color: C.yellow, variant: "checkbox", checked: false, showOnMap: false },
-    { name: "Activation", color: C.cyan, variant: "checkbox", checked: false, showOnMap: false },
+    { name: "Can Act", color: C.cyan, variant: "checkbox", checked: false, showOnMap: false },
   ];
   if (!mech) {
     const s = pilot.foot.stats;
@@ -175,7 +175,7 @@ export function loadingTrackers(mech) {
   return out;
 }
 
-const KEEP_VALUE = new Set(["HP", "Heat", "Structure", "Stress", "Overshield", "Burn", "Overwatch", "Activation", "Repairs", "Core Power", "Overcharge"]);
+const KEEP_VALUE = new Set(["HP", "Heat", "Structure", "Stress", "Overshield", "Burn", "Overwatch", "Can Act", "Repairs", "Core Power", "Overcharge"]);
 export const OVERCHARGE_COSTS = ["1", "1d3", "1d6", "1d6+4"];
 // When a token runs out of Owl Trackers slots, these go first (they're also on the mech sheet).
 const DROP_FIRST = ["Speed", "E-Def", "Evasion", "Armor", "Repairs", "Core Power"];

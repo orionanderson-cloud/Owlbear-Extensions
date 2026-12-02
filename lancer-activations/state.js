@@ -22,9 +22,9 @@ export const NPC_KEY = "ringbearer-npc-sheets/npc";
 export const SIDES = ["pc", "npc"];
 export const SIDE_LABEL = { pc: "PCs", npc: "Enemies" };
 
-// "mark": how the token's Owl Trackers "Activation" checkbox follows the tracker.
-//   acting = ticked while its turn is running; spent = ticked once it has no activations left; off.
-export const DEFAULT_SETTINGS = { mark: "acting", refreshReactions: true };
+// "mark": how the token's Owl Trackers "Can Act" checkbox follows the tracker.
+//   canact = ticked while it has activations left this round (unticked when it starts its last turn); off.
+export const DEFAULT_SETTINGS = { mark: "canact", refreshReactions: true };
 
 // NPCs that take more than one turn a round (NPCs Rebaked / Enhanced Combat).
 const MULTI_TURN_CLASSES = { "contract killer": 2, train: 2 };
@@ -61,7 +61,7 @@ export function readSettings(roomMetadata) {
   const s = roomMetadata?.[SETTINGS_KEY];
   if (!s || typeof s !== "object") return { ...DEFAULT_SETTINGS };
   return {
-    mark: ["acting", "spent", "off"].includes(s.mark) ? s.mark : DEFAULT_SETTINGS.mark,
+    mark: s.mark === "off" ? "off" : "canact",
     refreshReactions: s.refreshReactions !== false,
   };
 }
@@ -202,21 +202,26 @@ export function resetCombat(state) {
 
 const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
-/** Should this entry's Activation checkbox be ticked? null = leave it alone. */
+/** Should this entry's "Can Act" checkbox be ticked? null = leave it alone. */
 export function wantMark(state, entry, mark) {
-  if (mark === "acting") return state.active === entry.id;
-  if (mark === "spent") return state.active === entry.id || remaining(entry) === 0;
+  if (mark === "canact") return remaining(entry) > 0;
   return null;
 }
 
-/** New tracker array with "Activation" set to `checked`, or null if unchanged / no such tracker. */
+/**
+ * New tracker array with the "Can Act" checkbox set to `checked`, or null if unchanged / no such tracker.
+ * A checkbox still called "Activation" (its old name) is renamed "Can Act".
+ */
 export function setActivationTracker(trackers, checked) {
   if (!Array.isArray(trackers) || checked === null) return null;
   let changed = false;
   const next = trackers.map((t) => {
-    if (!t || t.variant !== "checkbox" || norm(t.name) !== "activation" || !!t.checked === checked) return t;
+    if (!t || t.variant !== "checkbox") return t;
+    const n = norm(t.name);
+    if (n !== "canact" && n !== "activation") return t;
+    if (n === "canact" && !!t.checked === checked) return t;
     changed = true;
-    return { ...t, checked };
+    return { ...t, name: "Can Act", checked };
   });
   return changed ? next : null;
 }

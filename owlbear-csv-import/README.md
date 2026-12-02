@@ -53,7 +53,7 @@ Example Ultra,30/40,3/10,2/4,4,2,6,8,3
 - Every token gets the same trackers as PCs from Lancer Pilot Import:
   - on the map: **HP** (green bar, starts full), **Heat** (red bar, starts at 0), **Structure** (green counter), **Stress** (red counter);
   - off the map until they're non-zero or ticked: **Overshield** (blue), **Burn** (purple), **Overwatch** (yellow checkbox),
-    **Activation** (cyan checkbox). Install **Owl Trackers Auto-hide** so they appear when used.
+    **Can Act** (cyan checkbox, ticked by Lancer Activations while the NPC has activations left). Install **Owl Trackers Auto-hide** so they appear when used.
 - **Reactions and Loading weapons** (needs the Lancer NPC Sheets data file loaded in the same browser): each reaction the
   NPC has gets a pink checkbox, shown on the map only while ticked; each Loading weapon gets an orange checkbox, ticked, never shown.
   Taken optional systems and templates count once you've ticked them in the NPC sheet, which keeps the checkboxes up to date from then on.
