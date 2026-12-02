@@ -40,8 +40,12 @@
     <label class="check"><input type="checkbox" id="walls" /> Owlbear fog walls block line of sight</label>
     <label class="check"><input type="checkbox" id="pinch" /> A line squeezing between two touching blocking hexes is blocked</label>
     <div class="row">
+      <button id="importMap">Import map blockers…</button>
       <button id="clearHexes">Clear all marked hexes</button>
+      <input type="file" id="mapFile" accept=".json,application/json" hidden />
     </div>
+    <div class="muted">Maps I paint for you come with a <b>.los.json</b> file. Select the map image on the
+      board (not needed if it's the only map), click <b>Import map blockers</b> and pick that file.</div>
   </section>
   <div id="status"></div>
 </main>
