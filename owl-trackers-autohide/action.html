@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Owl Trackers Auto-hide</title>
+<style>
+  :root {
+    --fg: rgba(0, 0, 0, 0.87); --muted: rgba(0, 0, 0, 0.6); --line: rgba(0, 0, 0, 0.15);
+    --field: rgba(0, 0, 0, 0.05); --accent: #7b61c9; --accent-fg: #fff; --ok: #2e7d32; --err: #c62828;
+  }
+  :root[data-mode="DARK"] {
+    --fg: #fff; --muted: rgba(255, 255, 255, 0.7); --line: rgba(255, 255, 255, 0.18);
+    --field: rgba(255, 255, 255, 0.08); --accent: #bb99ff; --accent-fg: #1e1e1e; --ok: #81c784; --err: #ef9a9a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: transparent; color: var(--fg); font: 13px/1.4 Roboto, system-ui, sans-serif; }
+  main { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+  h1 { font-size: 15px; font-weight: 500; margin: 0; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  button, textarea { font: inherit; color: var(--fg); }
+  button { border: 1px solid var(--line); background: var(--field); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--accent-fg); border-color: transparent; font-weight: 500; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  textarea {
+    width: 100%; min-height: 110px; resize: vertical; background: var(--field); border: 1px solid var(--line);
+    border-radius: 8px; padding: 6px 8px;
+  }
+  textarea:read-only { opacity: 0.7; }
+  section { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  label.check { display: flex; gap: 6px; align-items: center; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chip { border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; font-size: 11px; background: transparent; }
+  .chip.on { border-color: var(--accent); color: var(--accent); }
+  #status { min-height: 1em; font-size: 12px; }
+  #status.ok { color: var(--ok); } #status.err { color: var(--err); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <h1>Owl Trackers Auto-hide</h1>
+    <div class="muted">Trackers named below show on the token only while they're above 0 (or ticked), and hide again at 0.</div>
+  </div>
+
+  <label class="check"><input type="checkbox" id="enabled" /> On in this room</label>
+
+  <div>
+    <textarea id="names" spellcheck="false" placeholder="One tracker name per line"></textarea>
+    <div class="muted">One name per line. Upper/lower case, spaces and dashes don't matter, so "Lock-On" matches "lock on".</div>
+  </div>
+
+  <div class="row" id="gmButtons">
+    <button class="primary" id="save">Save</button>
+    <button id="reset">Reset to defaults</button>
+  </div>
+  <div class="muted" id="playerNote" hidden>Only the GM can change this list.</div>
+
+  <section>
+    <div>Tracker names on tokens in this scene</div>
+    <div id="found" class="chips"></div>
+    <div class="muted" id="foundHint">Click one to add or remove it.</div>
+  </section>
+
+  <div id="status"></div>
+</main>
+<script type="module" src="action.js"></script>
+</body>
+</html>
