@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lancer Auras</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<main>
+  <h1>Lancer Auras</h1>
+  <div class="muted" id="gridinfo">Waiting for the scene…</div>
+
+  <section id="none">
+    <div>Select a token (or right-click it &gt; <b>Auras</b>) to give it auras.</div>
+    <ul class="muted">
+      <li>An aura shades every hex within range of the hexes the token occupies, and moves with it.</li>
+      <li><b>Size 2</b> takes the 3 hexes around the hex corner nearest its centre, so drop it on whichever
+        corner you want: pointing up or down is just where you put it. <b>Size 3</b> is its hex plus the 6 around it.</li>
+    </ul>
+  </section>
+
+  <section id="editor" hidden>
+    <h2 id="tokenName"></h2>
+    <div class="row">
+      <label class="inline">Size
+        <select id="size"></select>
+      </label>
+      <label class="check grow" id="spaceWrap"><input type="checkbox" id="space" /> Outline occupied hexes</label>
+    </div>
+    <div id="auras"></div>
+    <div class="row">
+      <button id="add">+ Add aura</button>
+      <button id="copy" hidden></button>
+    </div>
+  </section>
+  <div id="status"></div>
+</main>
+<script type="module" src="action.js"></script>
+</body>
+</html>
