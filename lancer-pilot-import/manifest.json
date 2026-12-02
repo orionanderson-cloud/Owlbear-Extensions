@@ -1,6 +1,6 @@
 {
   "name": "Lancer Pilot Import",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "manifest_version": 1,
   "author": "Orion",
   "description": "Import pilots and mechs from Comp/Con (export files or share codes): Owl Trackers stats and a mech sheet on each token.",

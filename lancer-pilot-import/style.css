@@ -121,3 +121,8 @@ label.opt { display: flex; flex-direction: column; gap: 3px; font-size: 12px; co
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .chip { border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; font-size: 12px; background: var(--card); }
 .chip b { color: var(--accent); }
+
+details.cat { border-top: 1px solid var(--line); padding-top: 6px; }
+details.cat > summary { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+details.cat > summary .sub { text-transform: none; letter-spacing: 0; font-weight: 400; }
+details.cat details.cat { margin: 6px 0 2px; padding-left: 8px; border-left: 2px solid var(--accent); border-top: 0; }
