@@ -1,7 +1,7 @@
 import OBR from "./vendor/obr-sdk.js";
 import {
   ID, STATE_KEY, TRACKERS_KEY, readState, readSettings, pruneMissing,
-  wantMark, setActivationTracker, refreshReactions,
+  wantMark, setActivationTracker, refreshReactions, restoreOnTurnStart, isUltra,
 } from "./state.js";
 import { addItems, isToken } from "./store.js";
 
@@ -41,9 +41,11 @@ async function sync() {
     if (pruned) { await OBR.scene.setMetadata({ [STATE_KEY]: pruned }); return; }
 
     const updates = new Map();
-    // A turn just started: its reactions come back.
+    // A turn just started: Overwatch / reactions may come back (see restoreOnTurnStart).
     if (settings.refreshReactions && lastActive !== undefined && state.active && state.active !== lastActive) {
-      const next = refreshReactions(byId.get(state.active));
+      const item = byId.get(state.active);
+      const entry = state.entries.find((e) => e.id === state.active);
+      const next = item && entry ? refreshReactions(item, restoreOnTurnStart(state, entry, isUltra(item))) : null;
       if (next) updates.set(state.active, next);
     }
     lastActive = state.active;
