@@ -34,9 +34,11 @@ without a turn, e.g. Stunned), **⇄** move between PCs and Enemies, **✕** rem
 
 ## Owl Trackers
 
-The GM's browser keeps each token's **Activation** checkbox (cyan) in step with the tracker. By default
-it's ticked while that token's turn is running, so with Owl Trackers Auto-hide the token shows who is
-acting. In the pencil settings you can switch it to "ticked once it has no activations left", or off.
+The GM's browser keeps each token's **Can Act** checkbox (cyan) in step with the tracker: ticked while
+it has activations left this round, unticked when it starts its last turn, and ticked again when it
+gets an activation back (undo, +1, next round). With Owl Trackers Auto-hide the cyan check shows on the
+map only on tokens that can still act. Taking a token off the list unticks it. A checkbox still called
+"Activation" (the old name) is renamed "Can Act" automatically. You can switch this off in the pencil settings.
 
 When a turn starts, the token's **Overwatch** and pink **reaction** checkboxes are unticked (reactions
 come back at the start of your turn; the Ultra gets them back on each of its turns). Switch this off in

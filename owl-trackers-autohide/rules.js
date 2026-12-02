@@ -11,7 +11,7 @@ export const SETTINGS_KEY = "ringbearer-autohide/settings"; // room metadata
 // for trackers like reactions whose names vary by token.
 export const ITEM_NAMES_KEY = "ringbearer-autohide/names";
 
-export const DEFAULT_NAMES = ["Overshield", "Burn", "Overwatch", "Activation"];
+export const DEFAULT_NAMES = ["Overshield", "Burn", "Overwatch", "Can Act"];
 export const DEFAULT_SETTINGS = { enabled: true, names: DEFAULT_NAMES };
 
 /** "Lock-On", "lock on", "LOCKON" all become "lockon". */
@@ -24,8 +24,14 @@ export function readSettings(roomMetadata) {
   if (!s || typeof s !== "object") return { ...DEFAULT_SETTINGS };
   return {
     enabled: s.enabled !== false,
-    names: Array.isArray(s.names) ? s.names.filter((n) => typeof n === "string" && n.trim()) : DEFAULT_NAMES,
+    names: Array.isArray(s.names) ? upgradeNames(s.names.filter((n) => typeof n === "string" && n.trim())) : DEFAULT_NAMES,
   };
+}
+
+/** The "Activation" checkbox was renamed "Can Act": a saved list that watches the old name watches the new one too. */
+function upgradeNames(names) {
+  const keys = names.map(normalize);
+  return keys.includes("activation") && !keys.includes("canact") ? [...names, "Can Act"] : names;
 }
 
 /** Turn the popover's text box (one name per line, or commas) into a clean list. */

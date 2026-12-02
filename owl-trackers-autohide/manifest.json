@@ -1,6 +1,6 @@
 {
   "name": "Owl Trackers Auto-hide",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "manifest_version": 1,
   "author": "Orion",
   "description": "Shows chosen Owl Trackers (Overshield, Burn, Overwatch...) on a token only while non-zero.",

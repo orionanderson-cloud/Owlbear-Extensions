@@ -4,7 +4,7 @@ Lets chosen **Owl Trackers** show on a token only while they matter. A tracker o
 is drawn on the map while it's above 0 (or ticked, for checkboxes) and disappears again at 0.
 It's still in the token's Owl Trackers menu the whole time, so you can type a number into it.
 
-Default watch list: **Overshield, Burn, Overwatch, Activation**. (Lock On is tracked with Marked!, not Owl Trackers.) Owl Trackers must be installed and on in the room.
+Default watch list: **Overshield, Burn, Overwatch, Can Act**. (Lock On is tracked with Marked!, not Owl Trackers.) Owl Trackers must be installed and on in the room.
 
 ## 1. Host it on GitHub Pages
 

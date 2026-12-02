@@ -13,6 +13,7 @@ let role = "PLAYER";
 let settings = readSettings(null);
 let sceneReady = false;
 let lastActive; // undefined until the first read, so a reload doesn't refresh reactions
+let lastIds;    // entry ids at the last sync, to untick "Can Act" on tokens taken off the list
 let busy = false;
 let again = false;
 
@@ -47,7 +48,14 @@ async function sync() {
     }
     lastActive = state.active;
 
+    const ids = new Set(state.entries.map((e) => e.id));
     if (settings.mark !== "off") {
+      // Taken off the list (or the list cleared): no longer in the fight, so untick.
+      for (const id of lastIds ?? []) {
+        if (ids.has(id) || !byId.has(id)) continue;
+        const next = setActivationTracker(updates.get(id) ?? byId.get(id).metadata?.[TRACKERS_KEY], false);
+        if (next) updates.set(id, next);
+      }
       for (const e of state.entries) {
         const item = byId.get(e.id);
         const base = updates.get(e.id) ?? item?.metadata?.[TRACKERS_KEY];
@@ -55,6 +63,8 @@ async function sync() {
         if (next) updates.set(e.id, next);
       }
     }
+
+    lastIds = ids;
 
     if (updates.size) {
       await OBR.scene.items.updateItems([...updates.keys()], (drafts) => {
@@ -77,7 +87,7 @@ OBR.onReady(async () => {
   OBR.room.onMetadataChange((md) => { settings = readSettings(md); sync(); });
 
   OBR.scene.onMetadataChange(() => sync());
-  OBR.scene.onReadyChange((ready) => { sceneReady = ready; lastActive = undefined; sync(); });
+  OBR.scene.onReadyChange((ready) => { sceneReady = ready; lastActive = undefined; lastIds = undefined; sync(); });
   // A token deleted from the scene leaves the list. Other token changes (moves,
   // tracker edits by hand) don't trigger a sync, so they're left alone.
   OBR.scene.items.onChange(async (items) => {
