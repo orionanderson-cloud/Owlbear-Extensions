@@ -142,8 +142,15 @@ function talentHTML(t) {
   return card({ name: `${t.name} ${["I", "II", "III"][t.rank - 1] ?? t.rank}`, body: ranks });
 }
 
+/** Talents get their own fold-away section, ahead of the rest of the pilot's details. */
+function talentsHTML(p) {
+  const names = p.talents.map((t) => `${t.name} ${["I", "II", "III"][t.rank - 1] ?? t.rank}`).join(", ");
+  return `<details class="cat"><summary>Talents <span class="sub">${esc(names)}</span></summary><div class="group">${p.talents.map(talentHTML).join("")}</div></details>`;
+}
+
 function pilotHTML(p, onFoot) {
   const out = [];
+  if (p.talents?.length) out.push(talentsHTML(p));
   if (onFoot) {
     const s = p.foot ?? {};
     out.push(statGrid([["HP", s.hp], ["Armor", s.armor], ["Evasion", s.evasion], ["E-Def", s.edef], ["Speed", s.speed], ["Sensors", s.sensors], ["Save", s.save], ["Grit", `+${p.grit}`]]));
@@ -151,7 +158,6 @@ function pilotHTML(p, onFoot) {
   if (p.skills?.length) {
     out.push(`<h2>Skill triggers</h2><div class="chips">${p.skills.map((s) => `<span class="chip" title="${esc(defOf("skills", s)?.description ?? s.d?.description ?? "")}">${esc(s.name)} <b>+${2 * s.rank}</b></span>`).join("")}</div>`);
   }
-  if (p.talents?.length) out.push(`<h2>Talents</h2><div class="group">${p.talents.map(talentHTML).join("")}</div>`);
   if (p.coreBonuses?.length) {
     out.push(`<h2>Core bonuses</h2><div class="group">${p.coreBonuses.map((c) => card({ name: c.name, body: html((defOf("core_bonuses", c) ?? {}).effect) })).join("")}</div>`);
   }
@@ -190,7 +196,7 @@ function render() {
     parts.push(frameHTML(m));
     if (m.weapons?.length) parts.push(`<h2>Weapons</h2><div class="group">${m.weapons.map(weaponHTML).join("")}</div>`);
     if (m.systems?.length) parts.push(`<h2>Systems</h2><div class="group">${m.systems.map(systemHTML).join("")}</div>`);
-    parts.push(`<details><summary>Pilot: ${esc(p.callsign)}</summary>${pilotHTML(p, true)}</details>`);
+    parts.push(`<details class="cat"><summary>Pilot: ${esc(p.callsign)}</summary>${pilotHTML(p, true)}</details>`);
   } else {
     parts.push(pilotHTML(p, true));
   }
