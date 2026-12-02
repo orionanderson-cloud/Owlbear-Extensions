@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lancer Pilot Import</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<main class="action">
+  <div>
+    <h1>Lancer Pilot Import</h1>
+    <div class="muted" id="loaded">No pilots loaded.</div>
+  </div>
+
+  <div class="row">
+    <button id="pick" class="primary">Load Comp/Con files</button>
+    <input type="file" id="file" accept=".json,application/json" multiple hidden />
+  </div>
+  <div class="row">
+    <input type="text" id="code" placeholder="Share code" maxlength="20" autocomplete="off" spellcheck="false" />
+    <button id="fetch">Fetch</button>
+  </div>
+  <div id="status"></div>
+
+  <div id="pilots" class="pilots"></div>
+
+  <section class="box">
+    <button class="primary" id="applyByName" disabled>Apply to selected tokens by name</button>
+    <div class="muted">A token named after a mech gets that mech. A token named after a callsign gets the pilot's active mech, or the pilot on foot if its name also says "pilot".</div>
+    <button id="refresh" disabled>Update every token from these pilots</button>
+    <div class="muted">After a level-up or new loadout: load the new export, then click this. Current HP, Heat and so on are kept.</div>
+  </section>
+
+  <section class="box">
+    <label class="opt">Starting values
+      <select id="start">
+        <option value="full">Full HP, 0 Heat, full Repairs</option>
+        <option value="keep">Keep the token's current values</option>
+        <option value="cc">Comp/Con's current values</option>
+      </select>
+    </label>
+    <label class="opt">Players see stats
+      <select id="hidden">
+        <option value="show">Show to players</option>
+        <option value="hide">Hide from players</option>
+        <option value="keep">Leave as it is</option>
+      </select>
+    </label>
+  </section>
+
+  <div class="muted">Right-click a token and choose <b>Mech sheet</b> to see its build.</div>
+</main>
+<script type="module" src="action.js"></script>
+</body>
+</html>
