@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lancer Line of Sight</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<main>
+  <h1>Line of Sight</h1>
+  <div class="muted" id="gridinfo">Waiting for the scene…</div>
+
+  <section>
+    <h2>Checking a line</h2>
+    <ol>
+      <li>Pick the <b>Line of Sight</b> tool (shortcut <b>L</b>).</li>
+      <li>Drag from your mech to the target. Both ends snap to the nearest <b>hex corner</b>.
+        Hold <b>Alt</b> to snap to the hex centre, <b>Shift</b> for no snapping.</li>
+      <li><span class="ok">Green</span> means clear. <span class="err">Red</span> starts where the line
+        is blocked. If another point of the two hexes still has a clear line, it's drawn
+        <span class="ok">dashed</span>.</li>
+      <li>Click anywhere or press <b>Esc</b> to clear it.</li>
+    </ol>
+    <label class="check"><input type="checkbox" id="share" /> Show my lines to everyone in the room</label>
+  </section>
+
+  <section>
+    <h2>Marking blocking hexes</h2>
+    <div class="muted">Anyone can do this. Marks are saved in the scene and everyone sees them.</div>
+    <ul><li>In the tool, pick <b>Mark blocking hexes</b> and click or drag over hexes. Dragging from a marked hex unmarks.</li></ul>
+  </section>
+
+  <section id="gm" hidden>
+    <h2>What blocks line of sight (GM)</h2>
+    <div class="muted" id="counts"></div>
+    <ul>
+      <li>Or right-click any drawing, shape, line or prop &gt; <b>Blocks line of sight</b>.</li>
+    </ul>
+    <label class="check"><input type="checkbox" id="walls" /> Owlbear fog walls block line of sight</label>
+    <label class="check"><input type="checkbox" id="pinch" /> A line squeezing between two touching blocking hexes is blocked</label>
+    <div class="row">
+      <button id="clearHexes">Clear all marked hexes</button>
+    </div>
+  </section>
+  <div id="status"></div>
+</main>
+<script type="module" src="action.js"></script>
+</body>
+</html>
