@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lancer Activations</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<main>
+  <header>
+    <div class="title">
+      <h1>Round <span id="round">1</span></h1>
+      <button id="next" class="pill" title="Which side goes next. Sides alternate; click to change who goes first this round."></button>
+    </div>
+    <div class="row">
+      <button id="newRound" title="Give everyone their activations back">Next round</button>
+      <button id="editBtn" class="icon" title="Edit list and settings" aria-label="Edit">✎</button>
+    </div>
+  </header>
+
+  <div id="activeBar" hidden>
+    <div><span class="live">▶</span> <b id="activeName"></b> is taking a turn</div>
+    <div class="row">
+      <button id="activeEnd" class="primary">End turn</button>
+      <button id="activeUndo" title="Cancel this turn and give the activation back">Undo</button>
+    </div>
+  </div>
+
+  <div id="roundDone" hidden>Everyone has acted. <button id="roundDoneBtn" class="primary">Start round <span id="nextRoundNo"></span></button></div>
+
+  <section data-side="pc">
+    <h2>PCs <span class="count"></span></h2>
+    <ul class="list"></ul>
+  </section>
+  <section data-side="npc">
+    <h2>Enemies <span class="count"></span></h2>
+    <ul class="list"></ul>
+  </section>
+
+  <div id="empty" class="muted" hidden></div>
+
+  <div id="gmTools">
+    <div class="row">
+      <button id="addSelected">Add selected tokens</button>
+      <button id="addAll">Add all characters</button>
+    </div>
+    <div id="editPanel" hidden>
+      <label>Token's "Activation" checkbox
+        <select id="mark">
+          <option value="acting">Ticked while its turn is running</option>
+          <option value="spent">Ticked once it has no activations left</option>
+          <option value="off">Leave it alone</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="refresh" /> Untick Overwatch and reaction checkboxes when a turn starts</label>
+      <div class="row">
+        <button id="resetRound">Restart combat (round 1)</button>
+        <button id="clear" class="danger">Remove everyone</button>
+      </div>
+    </div>
+  </div>
+  <div id="status"></div>
+</main>
+<script type="module" src="action.js"></script>
+</body>
+</html>
