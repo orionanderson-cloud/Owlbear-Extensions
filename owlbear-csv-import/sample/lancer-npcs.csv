@@ -5,9 +5,15 @@ Ace T3,Striker,3,1,-2,+6,+3,+1,14,8,1,1,0,18,10,7,10,14,NPCs Rebaked 1.2
 Aegis,Support,1,2,+0,-2,+2,+2,14,10,1,1,2,7,10,3,10,10,NPCs Rebaked 1.2
 Aegis T2,Support,2,2,+0,-2,+3,+3,16,10,1,1,2,8,12,3,10,12,NPCs Rebaked 1.2
 Aegis T3,Support,3,2,+0,-2,+4,+4,18,10,1,1,3,9,14,3,10,14,NPCs Rebaked 1.2
+Amplifier,Support,1,1/2,-3,+3,+2,+1,8,5,1,1,0,14,10,6,5,10,Lancer: Enhanced Combat
+Amplifier T2,Support,2,1/2,-3,+4,+3,+1,8,5,1,1,0,16,12,6,5,12,Lancer: Enhanced Combat
+Amplifier T3,Support,3,1/2,-3,+5,+4,+1,8,5,1,1,0,18,14,6,5,14,Lancer: Enhanced Combat
 Archer,Controller,1,1,-1,+2,+2,-1,16,8,1,1,0,8,8,5,15,11,NPCs Rebaked 1.2
 Archer T2,Controller,2,1,-1,+3,+3,-1,18,8,1,1,0,10,10,5,15,13,NPCs Rebaked 1.2
 Archer T3,Controller,3,1,-1,+4,+4,-1,20,8,1,1,0,12,12,6,15,16,NPCs Rebaked 1.2
+Artillery Emplacement,Objective Specific Artillery,1,3,+0,+0,+0,+0,40,,1,1,0,5,5,0,0,0,Lancer: Enhanced Combat
+Artillery Emplacement T2,Objective Specific Artillery,2,3,+0,+0,+0,+0,50,0,1,1,0,5,5,0,0,0,Lancer: Enhanced Combat
+Artillery Emplacement T3,Objective Specific Artillery,3,3,+0,+0,+0,+0,60,0,1,1,0,5,5,0,0,0,Lancer: Enhanced Combat
 Assassin,Striker,1,1/2,+0,+2,+1,-1,15,7,1,1,0,12,8,6,10,10,NPCs Rebaked 1.2
 Assassin T2,Striker,2,1/2,+1,+3,+1,+0,18,7,1,1,0,15,9,7,10,12,NPCs Rebaked 1.2
 Assassin T3,Striker,3,1/2,+1,+4,+2,+0,20,7,1,1,0,17,10,8,10,14,NPCs Rebaked 1.2
@@ -23,6 +29,9 @@ Barricade T3,Controller,3,2,+2,-2,+1,+5,22,10,1,1,2,8,13,4,15,18,NPCs Rebaked 1.
 Bastion,Defender,1,2,+2,-3,+0,+2,10,8,1,1,3,8,8,4,5,10,NPCs Rebaked 1.2
 Bastion T2,Defender,2,2,+4,-3,+0,+3,12,8,1,1,3,10,9,4,5,12,NPCs Rebaked 1.2
 Bastion T3,Defender,3,2,+6,-3,+0,+4,14,8,1,1,4,12,10,4,5,14,NPCs Rebaked 1.2
+Behemoth,Sitrep Specific Artillery,1,5,+4,-3,+1,+5,25,10,4,4,1,6,10,3,15,11,Lancer: Enhanced Combat
+Behemoth T2,Sitrep Specific Artillery,2,5,+5,-3,+2,+5,30,10,4,4,1,6,12,5,15,13,Lancer: Enhanced Combat
+Behemoth T3,Sitrep Specific Artillery,3,5,+6,-3,+3,+5,35,10,4,4,1,6,14,5,15,15,Lancer: Enhanced Combat
 Berserker,Striker,1,1,+3,+2,-2,-1,12,6,1,1,1,8,6,5,5,10,NPCs Rebaked 1.2
 Berserker T2,Striker,2,1,+4,+3,-2,-1,16,6,1,1,1,9,7,5,5,12,NPCs Rebaked 1.2
 Berserker T3,Striker,3,1,+5,+4,-2,-1,20,6,1,1,1,10,8,5,5,14,NPCs Rebaked 1.2
@@ -32,15 +41,36 @@ Bombard T3,Artillery,3,2,+0,-1,+3,+4,16,8,1,1,0,9,16,2,15,15,NPCs Rebaked 1.2
 Breacher,Striker,1,2,+2,+0,-1,+1,18,7,1,1,1,9,7,3,5,11,NPCs Rebaked 1.2
 Breacher T2,Striker,2,2,+3,+0,-1,+2,20,7,1,1,1,11,8,3,5,13,NPCs Rebaked 1.2
 Breacher T3,Striker,3,2,+4,+0,-1,+3,22,7,1,1,1,13,9,4,5,15,NPCs Rebaked 1.2
+Brute,Biological,1,2,+4,-1,-2,+0,25,,1,1,0,6,8,3,5,11,Lancer: Enhanced Combat
+Brute T2,Biological,2,2,+5,-1,-1,+0,30,,1,1,0,8,8,3,5,13,Lancer: Enhanced Combat
+Brute T3,Biological,3,2,+6,-1,+0,+0,35,,1,1,0,8,8,3,5,15,Lancer: Enhanced Combat
 Cataphract,Striker,1,1,+1,+2,+0,+0,16,6,1,1,0,10,8,8,5,12,NPCs Rebaked 1.2
 Cataphract T2,Striker,2,1,+2,+3,+0,+0,18,7,1,1,0,11,9,8,5,14,NPCs Rebaked 1.2
 Cataphract T3,Striker,3,1,+3,+4,+0,+0,20,8,1,1,0,12,10,8,5,16,NPCs Rebaked 1.2
+Contract Killer,Objective Specific Striker,1,1,+1,+1,+1,+1,15,8,3,3,1,8,8,5,10,11,Lancer: Enhanced Combat
+Contract Killer T2,Objective Specific Striker,2,1,+2,+2,+2,+2,18,8,3,3,1,10,10,5,10,13,Lancer: Enhanced Combat
+Contract Killer T3,Objective Specific Striker,3,1,+3,+3,+3,+3,21,8,3,3,1,12,12,5,10,15,Lancer: Enhanced Combat
+Craft,Objective Specific Support,1,1/2,-2,+3,+3,+0,8,6,1,1,0,12,12,,20,10,Lancer: Enhanced Combat
+Craft T2,Objective Specific Support,2,1/2,-2,+3,+3,+0,8,6,1,1,0,15,15,,20,12,Lancer: Enhanced Combat
+Craft T3,Objective Specific Support,3,1/2,-2,+3,+3,+0,8,6,1,1,0,18,18,,20,14,Lancer: Enhanced Combat
+Crusader,Support,1,2,+2,+0,-2,+0,20,5,1,1,2,8,8,4,3,11,Lancer: Enhanced Combat
+Crusader T2,Support,2,2,+3,+0,-2,+0,22,6,1,1,2,10,10,4,3,13,Lancer: Enhanced Combat
+Crusader T3,Support,3,2,+4,+9,-2,+0,24,7,1,1,2,12,12,4,3,15,Lancer: Enhanced Combat
 Demolisher,Defender,1,2,+3,-3,-1,+2,20,8,1,1,2,6,7,2,10,10,NPCs Rebaked 1.2
 Demolisher T2,Defender,2,2,+4,-2,-1,+3,25,8,1,1,2,7,8,2,10,13,NPCs Rebaked 1.2
 Demolisher T3,Defender,3,2,+5,-2,-1,+4,30,8,1,1,2,8,9,2,10,15,NPCs Rebaked 1.2
+Demolition Target,Sitrep Specific Defender,1,3,+0,+0,+0,+0,15,,1,1,0,5,5,0,0,0,Lancer: Enhanced Combat
+Demolition Target T2,Sitrep Specific Defender,2,3,+0,+0,+0,+0,20,,1,1,0,5,5,0,0,0,Lancer: Enhanced Combat
+Demolition Target T3,Sitrep Specific Defender,3,3,+0,+0,+0,+0,25,,1,1,0,5,5,0,0,0,Lancer: Enhanced Combat
 Engineer,Striker,1,1,-1,-1,+1,+3,20,10,1,1,0,7,10,3,15,10,NPCs Rebaked 1.2
 Engineer T2,Striker,2,1,-1,-1,+2,+4,22,10,1,1,0,8,12,3,15,12,NPCs Rebaked 1.2
 Engineer T3,Striker,3,1,-1,-1,+3,+5,24,10,1,1,0,9,14,3,15,14,NPCs Rebaked 1.2
+Executioner,Controller,1,2,+4,+0,-2,+1,15,8,1,1,2,8,8,4,5,10,Lancer: Enhanced Combat
+Executioner T2,Controller,2,2,+5,+0,-2,+2,18,8,1,1,2,10,8,4,5,12,Lancer: Enhanced Combat
+Executioner T3,Controller,3,2,+6,+0,-2,+3,21,8,1,1,2,12,8,4,5,14,Lancer: Enhanced Combat
+Fortress,Defender,1,3,+4,-3,+1,+1,20,10,1,1,0,6,6,2,20,10,Lancer: Enhanced Combat
+Fortress T2,Defender,2,3,+5,-3,+2,+2,25,10,1,1,0,6,6,2,20,12,Lancer: Enhanced Combat
+Fortress T3,Defender,3,3,+6,-3,+3,+3,30,10,1,1,0,6,6,2,20,14,Lancer: Enhanced Combat
 Goliath,Defender,1,3,+4,-2,+1,+1,25,8,1,1,0,6,8,3,10,11,NPCs Rebaked 1.2
 Goliath T2,Defender,2,3,+5,-2,+2,+1,30,10,1,1,0,7,9,3,10,13,NPCs Rebaked 1.2
 Goliath T3,Defender,3,3,+6,-2,+3,+1,35,12,1,1,0,8,10,3,10,15,NPCs Rebaked 1.2
@@ -53,15 +83,30 @@ Hive T3,Controller,3,1,-1,+0,+4,+3,24,8,1,1,0,10,14,4,10,16,NPCs Rebaked 1.2
 Hornet,Controller,1,1/2,-2,+2,+2,+0,8,5,1,1,0,16,6,6,5,12,NPCs Rebaked 1.2
 Hornet T2,Controller,2,1/2,-2,+4,+3,+0,8,6,1,1,0,18,7,8,5,14,NPCs Rebaked 1.2
 Hornet T3,Controller,3,1/2,-2,+6,+4,+0,8,7,1,1,0,20,8,10,5,16,NPCs Rebaked 1.2
+Legionnaires,Striker,1,1,+0,+0,+0,+0,4,2,1,1,0,7,7,4,5,10,Lancer: Enhanced Combat
+Legionnaires T2,Striker,2,1,+1,+1,+1,+1,5,2,1,1,0,9,9,4,5,10,Lancer: Enhanced Combat
+Legionnaires T3,Striker,3,1,+2,+2,+2,+2,6,2,1,1,0,11,11,4,5,10,Lancer: Enhanced Combat
 Lurker,Striker,1,1/2-1,+2,+2,+0,-2,12,5,1,1,1,10,6,3,10,11,Wallflower Rebaked
 Lurker T2,Striker,2,1/2-1,+3,+3,+0,-2,14,6,1,1,1,12,7,3,10,13,Wallflower Rebaked
 Lurker T3,Striker,3,1/2-1,+4,+4,+0,-2,16,7,1,1,1,14,8,3,10,15,Wallflower Rebaked
 Mirage,Support,1,1/2,-2,+1,+2,+1,10,6,1,1,0,10,12,5,15,12,NPCs Rebaked 1.2
 Mirage T2,Support,2,1/2,-2,+2,+3,+1,12,6,1,1,0,12,15,5,15,14,NPCs Rebaked 1.2
 Mirage T3,Support,3,1/2,-2,+2,+4,+1,14,6,1,1,0,14,18,5,15,16,NPCs Rebaked 1.2
+Morningstar,Controller,1,2,+1,-2,+0,+2,10,6,1,1,3,7,8,3,10,12,Lancer: Enhanced Combat
+Morningstar T2,Controller,2,2,+2,-1,+0,+2,15,6,1,1,3,7,10,3,10,15,Lancer: Enhanced Combat
+Morningstar T3,Controller,3,2,+3,+0,+0,+2,20,6,1,1,3,7,12,3,10,18,Lancer: Enhanced Combat
+Necromancer,Striker,1,1,-1,+1,+2,+1,12,5,1,1,0,8,10,4,10,10,Lancer: Enhanced Combat
+Necromancer T2,Striker,2,1,-1,+2,+3,+1,14,5,1,1,0,10,13,4,10,12,Lancer: Enhanced Combat
+Necromancer T3,Striker,3,1,-1,+3,+4,+1,16,5,1,1,0,12,16,4,10,14,Lancer: Enhanced Combat
+Nosferatu,Striker,1,1,-2,+2,-1,+4,10,10,1,1,0,10,8,6,5,10,Lancer: Enhanced Combat
+Nosferatu T2,Striker,2,1,-2,+3,-1,+5,10,10,1,1,0,13,8,6,5,12,Lancer: Enhanced Combat
+Nosferatu T3,Striker,3,1,-2,+4,-1,+6,10,10,1,1,0,16,8,6,5,14,Lancer: Enhanced Combat
 Operator,Artillery,1,1,+2,+2,+2,+2,12,8,1,1,0,10,10,5,10,11,NPCs Rebaked 1.2
 Operator T2,Artillery,2,1,+3,+3,+3,+3,14,8,1,1,0,12,12,5,10,13,NPCs Rebaked 1.2
 Operator T3,Artillery,3,1,+4,+4,+4,+4,16,8,1,1,0,14,14,5,10,15,NPCs Rebaked 1.2
+Phantasm,Artillery,1,1,-2,+3,+3,-1,10,6,1,1,0,8,10,4,15,12,Lancer: Enhanced Combat
+Phantasm T2,Artillery,2,1,-1,+4,+4,+0,12,6,1,1,0,10,13,4,15,14,Lancer: Enhanced Combat
+Phantasm T3,Artillery,3,1,0,+5,+5,+1,14,6,1,1,0,12,16,4,15,16,Lancer: Enhanced Combat
 Priest,Support,1,1/2,-1,-1,+2,+2,10,10,1,1,0,10,12,5,10,11,NPCs Rebaked 1.2
 Priest T2,Support,2,1/2,-1,-1,+4,+3,13,10,1,1,0,12,15,5,10,13,NPCs Rebaked 1.2
 Priest T3,Support,3,1/2,-1,-1,+6,+4,16,10,1,1,0,14,18,5,10,15,NPCs Rebaked 1.2
@@ -101,6 +146,12 @@ Strider T3,Artillery/Striker,3,1,-1,+4,+0,+3,18,7,1,1,1,14,12,5,15,15,Wallflower
 Support,Support,1,2,+1,-2,+0,+2,15,8,1,1,1,8,8,5,10,10,NPCs Rebaked 1.2
 Support T2,Support,2,2,+1,-2,+1,+4,18,8,1,1,1,10,10,5,10,12,NPCs Rebaked 1.2
 Support T3,Support,3,2,+1,-2,+2,+6,22,8,1,1,1,12,12,5,10,14,NPCs Rebaked 1.2
+Supreme Leader,Objective Specific Support,1,1,+1,+1,+1,+1,50,8,1,1,1,8,8,4,10,10,Lancer: Enhanced Combat
+Supreme Leader T2,Objective Specific Support,2,1,+2,+2,+2,+2,55,8,1,1,1,10,10,4,10,12,Lancer: Enhanced Combat
+Supreme Leader T3,Objective Specific Support,3,1,+3,+3,+3,+3,60,8,1,1,1,12,12,4,10,14,Lancer: Enhanced Combat
+Train,Sitrep Specific Defender,1,3,+4,-2,+1,+0,25,10,4,4,0,6,6,,15,10,Lancer: Enhanced Combat
+Train T2,Sitrep Specific Defender,2,3,+5,-2,+1,+1,30,10,4,4,0,6,6,,15,12,Lancer: Enhanced Combat
+Train T3,Sitrep Specific Defender,3,3,+6,-2,+1,+2,35,10,4,4,0,6,6,,15,14,Lancer: Enhanced Combat
 Witch,Controller,1,1/2,-2,+1,+4,+0,12,8,1,1,0,8,12,5,15,12,NPCs Rebaked 1.2
 Witch T2,Controller,2,1/2,-2,+2,+5,+0,14,8,1,1,0,10,16,5,15,14,NPCs Rebaked 1.2
 Witch T3,Controller,3,1/2,-2,+3,+6,+0,16,8,1,1,0,12,20,5,15,16,NPCs Rebaked 1.2

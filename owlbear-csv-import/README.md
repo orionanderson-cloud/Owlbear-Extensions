@@ -37,7 +37,7 @@ so Owl Trackers must be installed and enabled in the room too.
 Options:
 - **Remove the token's other trackers first**: off by default, which updates trackers with the same
   name (keeping where they sit) and leaves any others alone.
-- **Players see stats**: can set Owl Trackers' "hidden" flag so only the GM sees enemy numbers.
+- **Players see stats**: "Show to players" by default, so players can see enemy numbers. Pick "Hide from players" to keep a token's numbers GM-only.
 
 Applying again resets the bars (HP back to full, Heat back to 0), so do it before the fight.
 
@@ -50,7 +50,16 @@ Example Ultra,30/40,3/10,2/4,4,2,6,8,3
 ```
 
 - **Name** (or Class, NPC, Token) is the column matched against token names. Upper/lower case doesn't matter.
-- **HP, Structure, Stress** become bars that start full. **Heat** becomes a bar that starts at 0 with the number as its cap.
+- Every token gets the same trackers as PCs from Lancer Pilot Import:
+  - on the map: **HP** (green bar, starts full), **Heat** (red bar, starts at 0), **Structure** (green counter), **Stress** (red counter);
+  - off the map until they're non-zero or ticked: **Overshield** (blue), **Burn** (purple), **Overwatch** (yellow checkbox),
+    **Activation** (cyan checkbox). Install **Owl Trackers Auto-hide** so they appear when used.
+- **Reactions and Loading weapons** (needs the Lancer NPC Sheets data file loaded in the same browser): each reaction the
+  NPC has gets a pink checkbox, shown on the map only while ticked; each Loading weapon gets an orange checkbox, ticked, never shown.
+  Taken optional systems and templates count once you've ticked them in the NPC sheet, which keeps the checkboxes up to date from then on.
+  Picks you've marked Hidden get no checkbox, so players don't see their names.
+- **Armor, Evasion, E-Def, Speed, Sensors** and **Save** are read for reference only (they're on the NPC sheet). Applying removes
+  those trackers left by older versions. To track one anyway, give it a type, e.g. `Armor [bubble, offmap]`.
 - Any other number column becomes a bubble. **Role, Tier, Template, Notes, Description, Tags, Size, Source, Hull, Agility, Systems, Engineering** are kept for reference but not turned into trackers. To track one, add a type, e.g. `Hull [bubble, offmap]`. Text like `N/A` makes no tracker.
 - `value/max` in a cell sets a bar part-way, e.g. `30/40`.
 - A blank cell means that token doesn't get that tracker.

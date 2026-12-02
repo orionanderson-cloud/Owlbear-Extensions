@@ -77,8 +77,8 @@ async function applyByName() {
     if (row) plan.push({ item, row });
     else missed.push(item.text?.plainText || item.name || "(unnamed)");
   }
-  await applyPlan(OBR, table, plan, options());
-  let msg = `Updated ${plan.length} token${plan.length === 1 ? "" : "s"}.`;
+  const r = await applyPlan(OBR, table, plan, options());
+  let msg = `Updated ${plan.length} token${plan.length === 1 ? "" : "s"}.${featureNote(r)}`;
   if (missed.length) msg += `\nNo row matched: ${[...new Set(missed)].join(", ")}`;
   setStatus(msg, missed.length ? "warn" : "ok");
 }
@@ -88,9 +88,16 @@ async function applyRow() {
   if (!row) return;
   const items = await selectedItems();
   if (!items.length) return setStatus("Select one or more tokens first.", "warn");
-  await applyPlan(OBR, table, items.map((item) => ({ item, row })), options());
+  const r = await applyPlan(OBR, table, items.map((item) => ({ item, row })), options());
   const count = trackersForRow(table, row).length;
-  setStatus(`Applied ${row.name} (${Math.min(count, MAX_TRACKERS)} trackers) to ${items.length} token${items.length === 1 ? "" : "s"}.`, "ok");
+  setStatus(`Applied ${row.name} (${Math.min(count, MAX_TRACKERS)} trackers) to ${items.length} token${items.length === 1 ? "" : "s"}.${featureNote(r)}`, "ok");
+}
+
+function featureNote(r) {
+  if (!r) return "";
+  if (!r.npcData) return "\nNo reaction checkboxes: load the NPC data file in Lancer NPC Sheets in this browser first.";
+  return (r.features ? `\nAdded ${r.features} reaction/Loading checkbox${r.features === 1 ? "" : "es"}.` : "")
+    + (r.dropped ? `\n${r.dropped} checkbox(es) didn't fit (Owl Trackers allows 12).` : "");
 }
 
 function guard(fn) {

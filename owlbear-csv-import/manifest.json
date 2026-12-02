@@ -1,6 +1,6 @@
 {
   "name": "CSV Stat Import",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "manifest_version": 1,
   "author": "Orion",
   "description": "Load a CSV of stats and write them onto tokens as Owl Trackers bars and bubbles.",
