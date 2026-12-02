@@ -23,3 +23,4 @@ button.danger { background: var(--accent); color: #fff; border-color: transparen
 [hidden] { display: none !important; }
 #status { min-height: 1em; font-size: 12px; }
 #status.ok { color: var(--ok); }
+#status.err { color: var(--err); }

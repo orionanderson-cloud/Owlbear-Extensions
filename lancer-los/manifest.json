@@ -1,6 +1,6 @@
 {
   "name": "Lancer Line of Sight",
-  "version": "1.1.1",
+  "version": "1.2.1",
   "manifest_version": 1,
   "author": "Orion",
   "description": "Hex line of sight: drag a line snapped to hex corners to see if marked hexes, drawings or fog walls block it.",

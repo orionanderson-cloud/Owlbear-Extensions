@@ -47,6 +47,10 @@ the right-click option and the settings are GM only.
 - **Drawings and props (GM):** right-click any shape, drawing, line or image > **Blocks line of sight**
   (right-click again to undo). Closed shapes block their whole area, open lines act as walls,
   and images block their bounding box.
+- **Maps I paint:** they come with a `.los.json` file next to the PNG listing their blocking hexes
+  (walls, bulkheads, pillars and H3+ objects; low cover, soft cover and targets are left unmarked).
+  Select the map image, open the top-left popover and click **Import map blockers** (GM), then pick the file.
+  It's placed relative to the map image, so it works wherever the map sits. Fix any hex by hand afterwards.
 - **Fog walls:** Owlbear's own fog walls block too (you can turn this off in the popover).
 
 Rules it follows:
