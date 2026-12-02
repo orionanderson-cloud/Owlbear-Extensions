@@ -40,9 +40,14 @@ gets an activation back (undo, +1, next round). With Owl Trackers Auto-hide the 
 map only on tokens that can still act. Taking a token off the list unticks it. A checkbox still called
 "Activation" (the old name) is renamed "Can Act" automatically. You can switch this off in the pencil settings.
 
-When a turn starts, the token's **Overwatch** and pink **reaction** checkboxes are unticked (reactions
-come back at the start of your turn; the Ultra gets them back on each of its turns). Switch this off in
-the pencil settings if you'd rather do it by hand.
+When a turn starts, the token's **Overwatch** and pink **reaction** checkboxes can be unticked (given back):
+
+- In round 1, nothing comes back.
+- From round 2, Overwatch and reactions come back on a character's first activation of the round only.
+- NPCs with the **Ultra** template get Overwatch back on every activation, even in round 1. Their other
+  reactions follow the two rules above.
+
+Switch this off in the pencil settings if you'd rather do it by hand.
 
 The fight is saved in the scene, so every map keeps its own list and round. Deleted tokens drop off
 the list by themselves.

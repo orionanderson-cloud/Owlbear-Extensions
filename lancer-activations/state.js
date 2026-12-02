@@ -96,14 +96,20 @@ export function guessSide(item, gmIds) {
   return "npc";
 }
 
+/** True for NPCs with the Ultra template (from NPC Sheets, or "Ultra" in the token name). */
+export function isUltra(item) {
+  const sheet = item?.metadata?.[NPC_KEY];
+  const templates = Array.isArray(sheet?.templates) ? sheet.templates.map((t) => String(t).toLowerCase()) : [];
+  if (templates.includes("ultra")) return true;
+  return !sheet?.cls && words(`${item?.text?.plainText ?? ""} ${item?.name ?? ""}`).includes(" ultra ");
+}
+
 /** Turns per round: Ultra template, Contract Killer and Train get 2 (Ultra gets 3 facing 5+ PCs). */
 export function guessActivations(item, side, pcCount = 0) {
   if (side === "pc") return 1;
   const sheet = item?.metadata?.[NPC_KEY];
   const name = words(`${item?.text?.plainText ?? ""} ${item?.name ?? ""}`);
-  const templates = Array.isArray(sheet?.templates) ? sheet.templates.map((t) => String(t).toLowerCase()) : [];
-  const ultra = templates.includes("ultra") || (!sheet?.cls && name.includes(" ultra "));
-  if (ultra) return pcCount >= 5 ? 3 : 2;
+  if (isUltra(item)) return pcCount >= 5 ? 3 : 2;
   const cls = String(sheet?.cls ?? "").toLowerCase();
   if (MULTI_TURN_CLASSES[cls]) return MULTI_TURN_CLASSES[cls];
   for (const [k, n] of Object.entries(MULTI_TURN_CLASSES)) if (!sheet?.cls && name.includes(` ${k} `)) return n;
@@ -226,12 +232,27 @@ export function setActivationTracker(trackers, checked) {
   return changed ? next : null;
 }
 
-/** Untick reaction checkboxes (Overwatch + the token's own reaction names) at the start of its turn. */
-export function refreshReactions(item) {
+/**
+ * What comes back when `entry` starts a turn (Orion's house rules):
+ *  - round 1: nothing;
+ *  - later rounds: Overwatch and reactions, on the character's first activation of the round only;
+ *  - Ultra template: Overwatch on every activation, even in round 1 (other reactions follow the rules above).
+ */
+export function restoreOnTurnStart(state, entry, ultra) {
+  const firstThisRound = entry.used === 1;
+  const normal = state.round > 1 && firstThisRound;
+  return { overwatch: normal || ultra, reactions: normal };
+}
+
+/** Untick Overwatch and/or the token's own reaction checkboxes. */
+export function refreshReactions(item, what = { overwatch: true, reactions: true }) {
   const trackers = item?.metadata?.[TRACKERS_KEY];
-  if (!Array.isArray(trackers)) return null;
+  if (!Array.isArray(trackers) || (!what.overwatch && !what.reactions)) return null;
   const own = item.metadata?.[AUTOHIDE_NAMES_KEY];
-  const names = new Set(["overwatch", ...(Array.isArray(own) ? own.map(norm) : [])]);
+  const names = new Set([
+    ...(what.overwatch ? ["overwatch"] : []),
+    ...(what.reactions && Array.isArray(own) ? own.map(norm).filter((n) => n !== "overwatch") : []),
+  ]);
   let changed = false;
   const next = trackers.map((t) => {
     if (!t || t.variant !== "checkbox" || !t.checked || !names.has(norm(t.name))) return t;
