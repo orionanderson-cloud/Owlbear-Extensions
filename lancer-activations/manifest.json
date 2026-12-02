@@ -1,9 +1,9 @@
 {
   "name": "Lancer Activations",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "manifest_version": 1,
   "author": "Orion",
-  "description": "Lancer-style alternating activation tracker: PCs and enemies take turns, with activations per round, start/end turn, undo and next round.",
+  "description": "Lancer-style alternating activation tracker: PCs and enemies, start/end turn, undo, next round.",
   "icon": "https://orionanderson-cloud.github.io/Owlbear-Extensions/lancer-activations/icon.svg",
   "background_url": "https://orionanderson-cloud.github.io/Owlbear-Extensions/lancer-activations/background.html",
   "action": {

@@ -1,9 +1,9 @@
 {
   "name": "Lancer Line of Sight",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "manifest_version": 1,
   "author": "Orion",
-  "description": "Line of sight checker for hex maps: drag a line that snaps to hex corners and see if it's blocked by marked hexes, tagged drawings or fog walls.",
+  "description": "Hex line of sight: drag a line snapped to hex corners to see if marked hexes, drawings or fog walls block it.",
   "icon": "https://orionanderson-cloud.github.io/Owlbear-Extensions/lancer-los/icon.svg",
   "background_url": "https://orionanderson-cloud.github.io/Owlbear-Extensions/lancer-los/background.html",
   "action": {

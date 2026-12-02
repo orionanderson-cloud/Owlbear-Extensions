@@ -1,9 +1,9 @@
 {
   "name": "Owl Trackers Auto-hide",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "manifest_version": 1,
   "author": "Orion",
-  "description": "Shows chosen Owl Trackers (Overshield, Burn, Overwatch, Activation...) on a token only while they're non-zero, and hides them at zero.",
+  "description": "Shows chosen Owl Trackers (Overshield, Burn, Overwatch...) on a token only while non-zero.",
   "icon": "https://orionanderson-cloud.github.io/Owlbear-Extensions/owl-trackers-autohide/icon.svg",
   "background_url": "https://orionanderson-cloud.github.io/Owlbear-Extensions/owl-trackers-autohide/background.html",
   "action": {
