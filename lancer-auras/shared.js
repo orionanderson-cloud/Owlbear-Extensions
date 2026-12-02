@@ -4,8 +4,8 @@ export const CONFIG_KEY = `${ID}/config`; // token metadata: { size: "auto" | nu
 export const AURA_KEY = `${ID}/aura`;     // aura item metadata: { token, aura }
 export const BASE = "https://orionanderson-cloud.github.io/Owlbear-Extensions/lancer-auras/";
 
-// aura: { id, name, range, color, opacity, style: "fill" | "outline", gmOnly: boolean }
-export const COLORS = ["#2f7cff", "#e53935", "#43a047", "#fdd835", "#8e24aa", "#fb8c00", "#00acc1", "#ec407a", "#ffffff"];
+// aura: { id, name, range, color, opacity, style: "fill" | "outline" | "dashed" | "bubble" | "smoke", gmOnly: boolean }
+export const COLORS = ["#2f7cff", "#e53935", "#43a047", "#fdd835", "#8e24aa", "#fb8c00", "#00acc1", "#ec407a", "#ffffff", "#9e9e9e", "#a1887f"];
 export const SIZES = [0.5, 1, 2, 3, 4];
 
 export function newAura(n = 0) {

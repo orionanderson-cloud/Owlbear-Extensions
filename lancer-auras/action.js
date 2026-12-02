@@ -1,5 +1,6 @@
 import OBR from "./vendor/obr-sdk.js";
 import { guessSize } from "./hexmath.js";
+import { STYLES } from "./styles.js";
 import { CONFIG_KEY, COLORS, SIZES, newAura, readConfig, widthInHexes } from "./shared.js";
 
 const $ = (id) => document.getElementById(id);
@@ -68,7 +69,7 @@ function render() {
       </div>
       <div class="row">
         <select class="style">
-          <option value="fill">Filled</option><option value="outline">Outline</option><option value="dashed">Dashed outline</option>
+          ${STYLES.map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}
         </select>
         <label class="inline grow">Opacity <input class="opacity grow" type="range" min="0.05" max="0.8" step="0.05" value="${Number(a.opacity) || 0.25}" /></label>
       </div>

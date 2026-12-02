@@ -1,4 +1,5 @@
-import OBR, { buildCurve } from "./vendor/obr-sdk.js";
+import OBR, { buildCurve, buildPath } from "./vendor/obr-sdk.js";
+import { auraParts } from "./styles.js";
 import { makeHexGrid, footprint, auraCells, outline, guessSize } from "./hexmath.js";
 import { ID, CONFIG_KEY, AURA_KEY, readConfig, widthInHexes } from "./shared.js";
 
@@ -69,34 +70,36 @@ function desiredFor(token) {
     ));
   }
   for (const a of cfg.auras) {
-    const loops = outline(grid, auraCells(grid, foot, Number(a.range) || 0));
+    const cells = auraCells(grid, foot, Number(a.range) || 0);
+    const loops = outline(grid, cells);
     loops.forEach((loop, i) => {
-      const fill = a.style !== "outline";
-      const opacity = Math.max(0.05, Math.min(1, Number(a.opacity) || 0.25));
-      out.push(
-        buildCurve()
-          .id(`${token.id}-${a.id}-${i}`)
-          .name(a.name || `Range ${a.range} aura`)
-          .position(token.position)
-          .points(rel(loop))
-          .closed(true).tension(0)
-          .strokeColor(a.color).strokeWidth(fill ? 3 : 5).strokeOpacity(fill ? 0.9 : Math.max(0.6, opacity))
-          .strokeDash(a.style === "dashed" ? [18, 12] : [])
-          .fillColor(a.color).fillOpacity(fill ? opacity : 0)
-          .attachedTo(token.id)
-          .disableAttachmentBehavior(["ROTATION", "SCALE", "COPY", "LOCKED"])
-          .layer("DRAWING").zIndex(-1000 + Number(a.range || 0))
-          .visible(!a.gmOnly)
-          .locked(true).disableHit(true)
-          .metadata({ [AURA_KEY]: { token: token.id, aura: a.id } })
-          .build(),
-      );
+      auraParts(a, loop, cells, token.position, grid.size).forEach((part, j) => {
+        const b = part.kind === "path"
+          ? buildPath().commands(part.commands.map((c) => c.map((v, k) => (k === 0 || (c[0] === 3 && k === 5) ? v : round(v - (k % 2 ? token.position.x : token.position.y))))))
+          : buildCurve().points(rel(part.points)).closed(part.closed).tension(part.tension);
+        const st = part.style;
+        out.push(
+          b.id(`${token.id}-${a.id}-${i}-${part.part}`)
+            .name(a.name || `Range ${a.range} aura`)
+            .position(token.position)
+            .fillColor(st.fillColor).fillOpacity(st.fillOpacity)
+            .strokeColor(st.strokeColor).strokeOpacity(st.strokeOpacity).strokeWidth(st.strokeWidth).strokeDash(st.strokeDash)
+            .attachedTo(token.id)
+            .disableAttachmentBehavior(["ROTATION", "SCALE", "COPY", "LOCKED"])
+            // wider auras sit underneath narrower ones; each aura's parts stack in order
+            .layer("DRAWING").zIndex(-1000 - (Number(a.range) || 0) * 40 + j)
+            .visible(!a.gmOnly)
+            .locked(true).disableHit(true)
+            .metadata({ [AURA_KEY]: { token: token.id, aura: a.id } })
+            .build(),
+        );
+      });
     });
   }
   return out;
 }
 
-const SAME = ["points", "style", "visible", "name", "zIndex"];
+const SAME = ["type", "points", "commands", "style", "visible", "name", "zIndex"];
 const sig = (i) => JSON.stringify([SAME.map((k) => i[k]), round(i.position.x), round(i.position.y)]);
 
 // ---------- sync ----------
@@ -148,7 +151,8 @@ async function syncOnce() {
     await OBR.scene.items.updateItems(upd.map((d) => d.id), (drafts) => {
       for (const dr of drafts) {
         const s = want.get(dr.id);
-        dr.points = s.points;
+        if (s.points) dr.points = s.points;
+        if (s.commands) dr.commands = s.commands;
         dr.position = s.position;
         dr.style = s.style;
         dr.visible = s.visible;
