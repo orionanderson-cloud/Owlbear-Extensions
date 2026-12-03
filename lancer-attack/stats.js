@@ -449,7 +449,7 @@ export function resolveDamage(parts, mods) {
 }
 
 /**
- * Apply an effect to a tracker list. effect: { hp, heat, burn, selfHeat (alias of heat), untick: [names], set: {} }.
+ * Apply an effect to a tracker list. effect: { hp, heat, burn, untick: [names], npc (target is an NPC) }.
  * Returns { list, events: [text], undo: [{ id, value?, checked? }] } and never mutates the input.
  */
 export function applyToTrackers(trackers, effect) {
@@ -462,7 +462,7 @@ export function applyToTrackers(trackers, effect) {
   };
   const get = (name) => { const i = findTracker(list, name); return i >= 0 ? i : null; };
 
-  let structureLost = 0, stressLost = 0;
+  let structureLost = 0, stressLost = 0, npcExposed = false;
   let dmg = Math.max(0, num(effect.hp));
   if (dmg > 0) {
     const os = get("Overshield");
@@ -509,6 +509,7 @@ export function applyToTrackers(trackers, effect) {
           snap(s);
           // Heat past the cap wraps around: each time it goes over, lose 1 Stress and carry the excess into an empty bar.
           let left = v;
+          const stressBefore = num(list[s].value);
           while (left > max && num(list[s].value) > 0) {
             list[s].value = num(list[s].value) - 1;
             stressLost++;
@@ -516,7 +517,11 @@ export function applyToTrackers(trackers, effect) {
             if (!(max > 0)) { left = 0; break; }
           }
           list[h].value = num(list[s].value) <= 0 ? Math.min(left, max) : left;
-          events.push(num(list[s].value) <= 0
+          // 1-Stress NPCs (Orion's table): going to 0 Stress makes them Exposed, with no overheating roll.
+          if (effect.npc && stressBefore === 1 && num(list[s].value) <= 0) {
+            npcExposed = true;
+            events.push(`Heat +${heatIn}: Stress 0, Exposed (no overheating roll)`);
+          } else events.push(num(list[s].value) <= 0
             ? `Heat +${heatIn}: −${stressLost} Stress, Stress 0: reactor meltdown / destroyed`
             : `Heat +${heatIn}: −${stressLost} Stress (${list[s].value} left), Heat ${list[h].value}/${max}: roll overheating${stressLost > 1 ? ` ×${stressLost}` : ""}`);
         } else { list[h].value = max; events.push(`Heat +${heatIn} (at cap)`); }
@@ -534,7 +539,7 @@ export function applyToTrackers(trackers, effect) {
     const i = list.findIndex((t) => t?.variant === "checkbox" && t.checked && (norm(t.name) === norm(n) || new RegExp(`^${norm(n)}\\d+$`).test(norm(t.name))));
     if (i >= 0) { snap(i); list[i].checked = false; events.push(`${list[i].name} unloaded`); }
   }
-  return { list, events, undo, structureLost, stressLost };
+  return { list, events, undo, structureLost, stressLost, npcExposed };
 }
 
 /** Put tracker values back from an undo list. */

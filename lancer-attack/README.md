@@ -54,6 +54,8 @@ Owl Trackers must be on in the room. Lancer Line of Sight and Lancer Auras are o
   Structure were lost (roll structure damage for each), and the room-wide `log` message carries `losses: [{ itemId, structureLost, stressLost }]`.
 - **Heat**: added to the **Heat** bar. Heat past the cap wraps around the same way: each time it goes over, the target loses
   1 **Stress** and the excess carries into an empty bar, so a big spike can cost several Stress. Roll overheating for each.
+  A 1-Stress NPC that overheats goes to 0 Stress and becomes **Exposed** instead (no overheating roll; the log's
+  `losses` entry has `npcExposed: true`).
 - **Burn**: added to the **Burn** counter.
 - **Crits** (20+): PC weapons roll their damage dice twice and keep the higher. NPC damage is fixed, so an NPC crit
   only matters for the weapon's On Critical Hit text, which is shown.

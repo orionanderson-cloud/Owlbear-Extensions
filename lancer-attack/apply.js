@@ -19,6 +19,7 @@ export async function applyEffects(OBR, effects) {
   const byId = new Map();
   for (const e of effects) {
     const prev = byId.get(e.itemId) ?? { itemId: e.itemId, hp: 0, heat: 0, burn: 0, untick: [], useGear: [] };
+    if (e.npc) prev.npc = true;
     prev.hp += e.hp ?? 0; prev.heat += e.heat ?? 0; prev.burn += e.burn ?? 0;
     prev.untick.push(...(e.untick ?? []));
     if (e.useGear) prev.useGear.push(e.useGear);
@@ -30,7 +31,7 @@ export async function applyEffects(OBR, effects) {
       const e = byId.get(item.id);
       const r = applyToTrackers(item.metadata[TRACKERS_KEY], e);
       if (r.undo.length) item.metadata[TRACKERS_KEY] = r.list;
-      const out = { itemId: item.id, undo: r.undo, events: r.events, structureLost: r.structureLost, stressLost: r.stressLost };
+      const out = { itemId: item.id, undo: r.undo, events: r.events, structureLost: r.structureLost, stressLost: r.stressLost, npcExposed: r.npcExposed || undefined };
       if (e.useGear.length) {
         // Limited charges and Recharge go into the shared gear state that the sheets read too.
         out.gearBefore = item.metadata[GEAR_KEY] ? JSON.parse(JSON.stringify(item.metadata[GEAR_KEY])) : null;

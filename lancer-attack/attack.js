@@ -409,13 +409,13 @@ function settle() {
     row.damageShown = parts.length > 0 && row.outcome !== "pending";
     row.resolved = row.damageShown ? resolveDamage(parts, mods) : { hp: 0, heat: 0, burn: 0, notes: [] };
     const x = row.resolved;
-    if (x.hp || x.heat || x.burn) effects.push({ itemId: t.id, hp: x.hp, heat: x.heat, burn: x.burn });
+    if (x.hp || x.heat || x.burn) effects.push({ itemId: t.id, hp: x.hp, heat: x.heat, burn: x.burn, npc: t.T?.kind === "npc" });
   }
   r.overkillHeat = (r.damage.overkillHeat ?? 0) + (critUsed ? r.critDamage.overkillHeat ?? 0 : 0);
   r.selfHeat = (o.selfHeat ?? 0) + r.overkillHeat;
   const g = o.gear;
   const useG = g && (g.max != null || g.recharge) ? g : undefined;
-  const self = { itemId: S.aId, heat: r.selfHeat, untick: o.loadingName ? [o.loadingName] : [], useGear: useG };
+  const self = { itemId: S.aId, npc: S.A.kind === "npc", heat: r.selfHeat, untick: o.loadingName ? [o.loadingName] : [], useGear: useG };
   if (self.heat || self.untick.length || self.useGear) effects.push(self);
   r.effects = effects;
 }
@@ -454,7 +454,7 @@ async function apply() {
     const destroyed = ev.some((e) => /destroyed|meltdown/i.test(e));
     // structureLost / stressLost per token, so a Structure/Stress roller can listen for them.
     const losses = r.applied.filter((x) => x.structureLost || x.stressLost)
-      .map((x) => ({ itemId: x.itemId, structureLost: x.structureLost ?? 0, stressLost: x.stressLost ?? 0 }));
+      .map((x) => ({ itemId: x.itemId, structureLost: x.structureLost ?? 0, stressLost: x.stressLost ?? 0, ...(x.npcExposed ? { npcExposed: true } : {}) }));
     const allMissed = r.rows.every((row) => row.outcome === "miss");
     await send({ type: "log", text: `${summary(r)}${ev.length ? ` (${ev.join(", ")})` : ""}`, variant: destroyed ? "ERROR" : allMissed ? "DEFAULT" : "INFO", losses }, "ALL");
   } catch (err) {
