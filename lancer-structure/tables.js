@@ -5,13 +5,22 @@
 // where `remaining` is the Structure/Stress left after this point was marked,
 // and returns { roll, title, text, sub? } (sub = extra roll the result asked for).
 //
-// To add a table (for example Maria's PC table): add an entry to TABLES with the same
+// To add a table: add an entry to TABLES with the same
 // shape, then pick it for PCs in the panel's settings.
 
 export const d6 = (rng = Math.random) => 1 + Math.floor(rng() * 6);
 
 const lowest = (dice) => Math.min(...dice);
 const ones = (dice) => dice.filter((d) => d === 1).length;
+
+// System Trauma's own d6: 1-3 weapons on one mount, 4-6 a system.
+function traumaRoll(rng) {
+  const s = d6(rng);
+  return {
+    what: s <= 3 ? "all weapons on one mount of your choice are destroyed (NPCs: one weapon)" : "a system of your choice is destroyed",
+    sub: { label: "Trauma d6", value: s, note: s <= 3 ? "1–3: weapons" : "4–6: system" },
+  };
+}
 
 // ---------- Lancer core rules (p. 80-81): PCs and Ultras ----------
 function coreStructure({ dice, remaining, rng }) {
@@ -25,14 +34,11 @@ function coreStructure({ dice, remaining, rng }) {
     return { roll: 1, title: "Direct Hit", text: "With 1 Structure left, your mech is destroyed.", severity: 4 };
   }
   if (low <= 4) {
-    const s = d6(rng);
-    const what = s <= 3
-      ? "all weapons on one mount of your choice are destroyed (NPCs: one weapon)"
-      : "a system of your choice is destroyed";
+    const t = traumaRoll(rng);
     return {
-      roll: low, title: "System Trauma", severity: 2,
-      text: `Parts of your mech are torn off. ${what[0].toUpperCase()}${what.slice(1)}. Limited items with no charges left aren't valid choices; with no valid choice it becomes the other result, and with no weapons or systems left it becomes a Direct Hit.`,
-      sub: { label: "Trauma d6", value: s, note: s <= 3 ? "1–3: weapons" : "4–6: system" },
+      roll: low, title: "System Trauma", severity: 2, trauma: true,
+      text: `Parts of your mech are torn off. ${t.what[0].toUpperCase()}${t.what.slice(1)}. Limited items with no charges left aren't valid choices; with no valid choice it becomes the other result, and with no weapons or systems left it becomes a Direct Hit.`,
+      sub: t.sub,
     };
   }
   return { roll: low, title: "Glancing Blow", text: "Emergency systems stabilize your mech, but it is Impaired until the end of your next turn.", severity: 1 };
@@ -57,6 +63,40 @@ function coreStress({ dice, remaining, rng }) {
   }
   if (low <= 4) return { roll: low, title: "Destabilized Power Plant", text: "Your mech becomes Exposed (double kinetic, explosive and energy damage) until the status is cleared.", severity: 2 };
   return { roll: low, title: "Emergency Shunt", text: "Cooling systems recover, but your mech is Impaired until the end of your next turn.", severity: 1 };
+}
+
+// ---------- Maria's PC Structure table (Orion's table, 2026-12-03) ----------
+const TRAUMA_RULES = "Limited items with no charges left aren't valid choices; with no valid choice it becomes the other result.";
+function mariaStructure({ dice, remaining, rng }) {
+  const low = lowest(dice);
+  if (ones(dice) >= 2) {
+    return { roll: low, title: "Crushing Hit", severity: 4, text: "Roll a Hull check. On a success, until the end of your next turn your mech can't take its standard move, reactions, or free actions of any kind (protocols included), and on your next turn you can only take 1 quick action. On a failure, your mech is destroyed immediately." };
+  }
+  if (low === 1) {
+    if (remaining >= 3) return { roll: 1, title: "Direct Hit", severity: 3, text: "Impaired and Slowed until the end of your next turn." };
+    const t = traumaRoll(rng);
+    if (remaining === 2) {
+      return {
+        roll: 1, title: "Direct Hit", severity: 3, trauma: true, traumaIf: "failed Hull check",
+        text: `Roll a Hull check. Success: Impaired and Slowed until the end of your next turn. Failure: take System Trauma (${t.what}) and you're Impaired and Immobilized until the end of your next turn; with no valid weapons or systems left it becomes a Crushing Hit. ${TRAUMA_RULES}`,
+        sub: { ...t.sub, note: `${t.sub.note}, on a failed Hull check` },
+      };
+    }
+    return {
+      roll: 1, title: "Direct Hit", severity: 4, trauma: true,
+      text: `Take System Trauma (${t.what}) and roll a Hull check. Success: Impaired and Slowed until the end of your next turn. Failure: Stunned until the end of your next turn. With no valid weapons or systems left it becomes a Crushing Hit. ${TRAUMA_RULES}`,
+      sub: t.sub,
+    };
+  }
+  if (low <= 4) {
+    const t = traumaRoll(rng);
+    return {
+      roll: low, title: "System Trauma", severity: 2, trauma: true,
+      text: `Parts of your mech are torn off. ${t.what[0].toUpperCase()}${t.what.slice(1)}. ${TRAUMA_RULES} With no weapons or systems left it becomes a Direct Hit.`,
+      sub: t.sub,
+    };
+  }
+  return { roll: low, title: "Glancing Blow", text: "Emergency systems stabilize your mech, but it is Impaired until the end of your next turn.", severity: 1 };
 }
 
 // ---------- NPCs Rebaked 1.2 (p. 8): NPCs with extra Structure/Stress that aren't Ultras ----------
@@ -88,10 +128,10 @@ export const TABLES = {
     id: "rebake", name: "NPCs Rebaked",
     structure: rebakeStructure, stress: rebakeStress,
   },
-  // Placeholder until Maria's homebrew PC table arrives: rolls on the core table and says so.
+  // Maria's homebrew PC Structure table; Overheating stays on the core table (none sent).
   maria: {
-    id: "maria", name: "Maria's PC table (placeholder: core rules)", placeholder: true,
-    structure: coreStructure, stress: coreStress,
+    id: "maria", name: "Maria's PC table (core Overheating)",
+    structure: mariaStructure, stress: coreStress,
   },
 };
 

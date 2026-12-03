@@ -93,14 +93,14 @@ function openCard(e) {
 /** System Trauma: pick the weapon(s) or system to destroy, written to the token's gear state. */
 function traumaPicker(e, c) {
   const lost = e.gearLost?.length ? `<div class="sub">Destroyed: <b>${esc(e.gearLost.join(", "))}</b></div>` : "";
-  if (c.title !== "System Trauma" || !c.sub || e.gearDone || !canRoll(e)) return lost;
+  if (!(c.trauma || c.title === "System Trauma") || !c.sub || e.gearDone || !canRoll(e)) return lost;
   const item = items.get(e.itemId);
   if (!item) return lost;
   const opts = gearOptions(item, loadNpcData(localStorage));
-  const done = `<button class="small" data-act="gearDone" data-id="${e.id}">${e.gearLost?.length ? "Done" : "Mark it by hand instead"}</button>`;
+  const done = `<button class="small" data-act="gearDone" data-id="${e.id}">${e.gearLost?.length ? "Done" : c.traumaIf ? "Passed: nothing lost" : "Mark it by hand instead"}</button>`;
   if (!opts.source) return `${lost}<div class="picker muted small">No loadout on this token to pick from. Mark it on the sheet. ${done}</div>`;
   let want = c.sub.value <= 3 ? "weapons" : "systems";
-  let note = want === "weapons" ? "Tap each weapon on one mount to destroy it." : "Tap the system to destroy.";
+  let note = (c.traumaIf ? `Only on a ${c.traumaIf}. ` : "") + (want === "weapons" ? "Tap each weapon on one mount to destroy it." : "Tap the system to destroy.");
   if (!opts[want].length) {
     want = want === "weapons" ? "systems" : "weapons";
     note = `No valid ${want === "weapons" ? "systems" : "weapons"} left, so it becomes the other result. ${want === "weapons" ? "Tap each weapon on one mount." : "Tap a system."}`;
