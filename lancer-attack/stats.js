@@ -490,10 +490,18 @@ export function applyToTrackers(trackers, effect) {
         const s = get("Stress");
         if (s !== null) {
           snap(s);
-          list[s].value = Math.max(0, num(list[s].value) - 1);
-          stressLost = 1;
-          list[h].value = 0;
-          events.push(list[s].value <= 0 ? `Heat +${heatIn}: over cap, Stress 0: reactor meltdown / destroyed` : `Heat +${heatIn}: over cap, −1 Stress (${list[s].value} left), roll overheating`);
+          // Heat past the cap wraps around: each time it goes over, lose 1 Stress and carry the excess into an empty bar.
+          let left = v;
+          while (left > max && num(list[s].value) > 0) {
+            list[s].value = num(list[s].value) - 1;
+            stressLost++;
+            left -= max;
+            if (!(max > 0)) { left = 0; break; }
+          }
+          list[h].value = num(list[s].value) <= 0 ? Math.min(left, max) : left;
+          events.push(num(list[s].value) <= 0
+            ? `Heat +${heatIn}: −${stressLost} Stress, Stress 0: reactor meltdown / destroyed`
+            : `Heat +${heatIn}: −${stressLost} Stress (${list[s].value} left), Heat ${list[h].value}/${max}: roll overheating${stressLost > 1 ? ` ×${stressLost}` : ""}`);
         } else { list[h].value = max; events.push(`Heat +${heatIn} (at cap)`); }
       } else { list[h].value = v; events.push(`Heat +${heatIn}`); }
     } else events.push(`${heatIn} heat (no Heat tracker)`);

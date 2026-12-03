@@ -48,7 +48,8 @@ Owl Trackers must be on in the room. Lancer Line of Sight and Lancer Auras are o
 - **HP to 0**: damage wraps around. The target loses 1 **Structure** and the leftover damage comes off a fresh, full HP bar,
   so a big hit can take several Structure at once. At 0 Structure it's destroyed. The result and notification say how many
   Structure were lost (roll structure damage for each), and the room-wide `log` message carries `losses: [{ itemId, structureLost, stressLost }]`.
-- **Heat**: added to the **Heat** bar. Going over the cap costs 1 **Stress** and clears heat; roll overheating.
+- **Heat**: added to the **Heat** bar. Heat past the cap wraps around the same way: each time it goes over, the target loses
+  1 **Stress** and the excess carries into an empty bar, so a big spike can cost several Stress. Roll overheating for each.
 - **Burn**: added to the **Burn** counter.
 - **Crits** (20+): PC weapons roll their damage dice twice and keep the higher. NPC damage is fixed, so an NPC crit
   only matters for the weapon's On Critical Hit text, which is shown.
