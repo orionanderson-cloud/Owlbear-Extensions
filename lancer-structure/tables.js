@@ -65,7 +65,7 @@ function coreStress({ dice, remaining, rng }) {
   return { roll: low, title: "Emergency Shunt", text: "Cooling systems recover, but your mech is Impaired until the end of your next turn.", severity: 1 };
 }
 
-// ---------- Maria's PC Structure table (Orion's table, 2026-12-03) ----------
+// ---------- Maria's homebrew PC tables (from Orion, 2026-12-03) ----------
 const TRAUMA_RULES = "Limited items with no charges left aren't valid choices; with no valid choice it becomes the other result.";
 function mariaStructure({ dice, remaining, rng }) {
   const low = lowest(dice);
@@ -99,6 +99,26 @@ function mariaStructure({ dice, remaining, rng }) {
   return { roll: low, title: "Glancing Blow", text: "Emergency systems stabilize your mech, but it is Impaired until the end of your next turn.", severity: 1 };
 }
 
+const HALF = "Slowed, and deals half damage, heat and burn on attacks, until the end of your next turn";
+const ENDS = "This can be ended by stabilizing, or by passing an Engineering check as a quick action.";
+function mariaStress({ dice, remaining, rng }) {
+  const low = lowest(dice);
+  if (ones(dice) >= 2) {
+    return { roll: low, title: "Critical Reactor Failure", severity: 4, text: `Exposed, deals half damage, heat and burn on attacks, and suffers a reactor meltdown at the end of your next turn. ${ENDS}` };
+  }
+  if (low === 1) {
+    if (remaining >= 3) return { roll: 1, title: "Meltdown", severity: 2, text: `Roll an Engineering check. Success: ${HALF}. Failure: Exposed.` };
+    const t = 1 + Math.floor(rng() * 3);
+    const sub = { label: "Turns d3", value: t, note: "if the check fails" };
+    if (remaining === 2) {
+      return { roll: 1, title: "Meltdown", severity: 3, sub, text: `Roll an Engineering check. Success: ${HALF}. Failure: Exposed, and a reactor meltdown after ${t} of your turns (GM's 1d3). ${ENDS}` };
+    }
+    return { roll: 1, title: "Meltdown", severity: 4, sub, text: `Exposed, and roll an Engineering check. Success: deals half damage, heat and burn until the end of your next turn. Failure: a reactor meltdown after ${t} of your turns (GM's 1d3). ${ENDS}` };
+  }
+  if (low <= 4) return { roll: low, title: "Power Failure", severity: 2, text: `Power regulation is disrupted as energy goes to safety systems: ${HALF}.` };
+  return { roll: low, title: "Emergency Shunt", severity: 1, text: "Cooling systems contain the rising heat, but your mech is Impaired until the end of your next turn." };
+}
+
 // ---------- NPCs Rebaked 1.2 (p. 8): NPCs with extra Structure/Stress that aren't Ultras ----------
 function rebakeStructure({ dice }) {
   const low = lowest(dice);
@@ -128,10 +148,10 @@ export const TABLES = {
     id: "rebake", name: "NPCs Rebaked",
     structure: rebakeStructure, stress: rebakeStress,
   },
-  // Maria's homebrew PC Structure table; Overheating stays on the core table (none sent).
+  // Maria's homebrew PC tables.
   maria: {
-    id: "maria", name: "Maria's PC table (core Overheating)",
-    structure: mariaStructure, stress: coreStress,
+    id: "maria", name: "Maria's PC tables",
+    structure: mariaStructure, stress: mariaStress,
   },
 };
 

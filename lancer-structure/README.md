@@ -20,7 +20,7 @@ Lancer Attack, with hand edits, and with anything else that lowers them.
 | --- | --- |
 | NPCs (not Ultra) | **NPCs Rebaked** tables (Lancer NPCs Rebaked 1.2, p. 8) |
 | Ultras | **Lancer core rules** (p. 80-81). Legendary: rolls twice and the GM picks a result. |
-| PCs | **Maria's PC table** for Structure (homebrew: softer Direct Hits, a Hull check on Crushing Hit); core rules for Overheating |
+| PCs | **Maria's PC tables** (homebrew Structure and Overheating) |
 
 The GM can change which table each unit type uses in the panel's ⚙ settings. The Train (Enhanced Combat)
 also rolls twice.
@@ -43,7 +43,7 @@ with − / +, and switch Roll twice on or off.
 - **To roll:** each check, with a big **Roll** button. Ultras show both rolls and the GM taps
   **Use this one**. **Skip** drops a check without rolling.
 - **Results:** the latest results, newest first, with the dice (lowest highlighted, double 1s in red) and the
-  sub-rolls the result asks for (System Trauma's d6, Meltdown's turn count).
+  sub-rolls the result asks for (System Trauma's d6, Meltdown's turn count: 1d6 core, 1d3 Maria's).
 - **System Trauma** (and Maria's Direct Hits that include it) shows the token's weapons or systems that can still be lost: tap the
   weapons on one mount (grouped by mount for PCs) or the system, and they're marked destroyed on the token,
   so NPC Sheets and the mech sheet show them as destroyed (`gear-state.js`, shared with those extensions).
