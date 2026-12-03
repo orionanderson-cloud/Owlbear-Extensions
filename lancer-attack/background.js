@@ -12,7 +12,8 @@ const COLORS = { attacker: "#4fc3f7", target: "#ff7043", clear: "#3fd47a", block
 let g = null;           // grid
 let role = "PLAYER";
 let attackerId = null;
-let targetId = null;
+let targetIds = [];       // several for area attacks
+let multi = false;       // the dialog has an area attack picked: taps add/remove targets
 let toolActive = false;
 let drawn = [];         // local item ids
 
@@ -44,44 +45,55 @@ function sizeOf(item) {
   return tokenSize(item, d.size, d.auraSize, g?.dpi);
 }
 
-/** Draw the attacker (and target) spaces, the line between them and the range / LOS label. */
+/**
+ * Draw the attacker's and targets' spaces, a line to each target and its range / LOS label.
+ * Returns [{ id, range, los }] for the targets.
+ */
 async function redraw() {
   await clearDrawing();
-  if (!g || !attackerId) return null;
-  const items = await OBR.scene.items.getItems([attackerId, targetId].filter(Boolean));
+  if (!g || !attackerId) return [];
+  const items = await OBR.scene.items.getItems([attackerId, ...targetIds]);
   const a = items.find((i) => i.id === attackerId);
-  const t = items.find((i) => i.id === targetId);
-  if (!a) { attackerId = null; return null; }
+  if (!a) { attackerId = null; return []; }
+  targetIds = targetIds.filter((id) => items.some((i) => i.id === id));
   const sa = space(g, a, sizeOf(a));
   const out = spaceItems("a", sa, COLORS.attacker);
-  let info = null;
-  if (t) {
+  const infos = [];
+  const world = targetIds.length ? await loadWorld(OBR, g).catch(() => null) : null;
+  const w = Math.max(3, g.dpi * 0.05);
+  targetIds.forEach((tid, n) => {
+    const t = items.find((i) => i.id === tid);
     const st = space(g, t, sizeOf(t));
-    out.push(...spaceItems("t", st, COLORS.target));
-    const world = await loadWorld(OBR, g).catch(() => null);
-    info = engagement(g, world, sa, st);
+    out.push(...spaceItems(`t${n}`, st, COLORS.target));
+    const info = engagement(g, world, sa, st);
+    infos.push({ id: tid, range: info.range, los: info.los });
     const color = info.los ? COLORS.clear : COLORS.blocked;
-    const w = Math.max(3, g.dpi * 0.05);
-    out.push(buildLine().id(`${ID}/line`).startPosition(info.line.a).endPosition(info.line.b)
+    out.push(buildLine().id(`${ID}/line-${n}`).startPosition(info.line.a).endPosition(info.line.b)
       .strokeColor(color).strokeWidth(w).strokeDash(info.los ? [] : [w * 3, w * 2])
       .layer("RULER").disableHit(true).locked(true).build());
     const mid = { x: (info.line.a.x + info.line.b.x) / 2, y: (info.line.a.y + info.line.b.y) / 2 };
-    out.push(buildLabel().id(`${ID}/label`).position(mid)
-      .plainText(`Range ${info.range} · ${info.los ? "✓ line of sight" : "✗ no line of sight"}`)
+    const many = targetIds.length > 1;
+    out.push(buildLabel().id(`${ID}/label-${n}`).position(mid)
+      .plainText(many ? `Range ${info.range} · ${info.los ? "✓" : "✗ LOS"}` : `Range ${info.range} · ${info.los ? "✓ line of sight" : "✗ no line of sight"}`)
       .pointerDirection("DOWN").backgroundColor("#1b1d24").backgroundOpacity(0.9)
-      .fillColor(color).fontWeight(600).padding(8).cornerRadius(8)
+      .fillColor(color).fontWeight(600).padding(many ? 5 : 8).cornerRadius(8)
       .layer("RULER").disableHit(true).locked(true).build());
-  }
+  });
   drawn = out.map((i) => i.id);
   if (out.length) await OBR.scene.local.addItems(out);
-  return info;
+  return infos;
+}
+
+/** Tell my open dialog the current targets with their range and line of sight. */
+function sendGeometry(infos) {
+  return OBR.broadcast.sendMessage(CHANNEL, { type: "geometry", targets: infos }, { destination: "LOCAL" });
 }
 
 // ---------- the dialog ----------
 async function openDialog(info) {
   const url = new URL("attack.html", import.meta.url);
   url.searchParams.set("a", attackerId);
-  url.searchParams.set("t", targetId);
+  url.searchParams.set("t", targetIds[0]);
   if (info) {
     url.searchParams.set("range", String(info.range));
     url.searchParams.set("los", info.los ? "1" : "0");
@@ -107,27 +119,38 @@ async function openDialog(info) {
 
 async function reset() {
   attackerId = null;
-  targetId = null;
+  targetIds = [];
+  multi = false;
   await clearDrawing();
 }
 
 async function pick(item) {
   if (!isToken(item)) {
-    // Tapping empty map: start over (keeps an open dialog as it is).
-    if (attackerId && !targetId) OBR.notification.show("Attack: tap your mech first, then the target.", "INFO");
+    if (attackerId && !targetIds.length) OBR.notification.show("Attack: tap your mech first, then the target.", "INFO");
     return;
   }
-  if (!attackerId || targetId) {
+  // Area attack picked in the open dialog: taps add or remove targets.
+  if (multi && attackerId && targetIds.length) {
+    if (item.id === attackerId) return;
+    if (targetIds.includes(item.id)) {
+      if (targetIds.length === 1) return; // keep at least one
+      targetIds = targetIds.filter((id) => id !== item.id);
+    } else targetIds = [...targetIds, item.id];
+    await sendGeometry(await redraw());
+    return;
+  }
+  if (!attackerId || targetIds.length) {
     attackerId = item.id;
-    targetId = null;
+    targetIds = [];
+    multi = false;
     await OBR.popover.close(POPOVER_ID).catch(() => {});
     await redraw();
     OBR.notification.show(`Attacking with ${tokenName(item)}. Now tap the target.`, "INFO");
     return;
   }
   if (item.id === attackerId) { await reset(); return; }
-  targetId = item.id;
-  const info = await redraw();
+  targetIds = [item.id];
+  const [info] = await redraw();
   await openDialog(info);
 }
 
@@ -144,11 +167,17 @@ async function onMessage(ev) {
     await reset();
     return;
   }
-  if (m.type === "again") { // dialog asks to swap or redraw
+  if (m.type === "again") { // dialog swapped attacker and target
     if (m.attackerId) attackerId = m.attackerId;
-    if (m.targetId) targetId = m.targetId;
-    const info = await redraw();
-    OBR.broadcast.sendMessage(CHANNEL, { type: "geometry", range: info?.range, los: info?.los }, { destination: "LOCAL" });
+    if (Array.isArray(m.targetIds)) targetIds = m.targetIds;
+    await sendGeometry(await redraw());
+    return;
+  }
+  if (m.type === "targets-set") { // dialog picked an area attack (multi) or removed targets
+    const before = targetIds.join();
+    multi = !!m.multi;
+    if (Array.isArray(m.ids) && m.ids.length) targetIds = m.ids;
+    if (targetIds.join() !== before) await sendGeometry(await redraw());
     return;
   }
   // Players' hits and undos, applied by the GM's client.
@@ -229,5 +258,5 @@ OBR.onReady(async () => {
 
   OBR.broadcast.onMessage(CHANNEL, (ev) => { onMessage(ev).catch((err) => console.warn("[Lancer Attack]", err)); });
   OBR.scene.grid.onChange(async () => { try { g = await detectGrid(OBR); } catch { g = null; } });
-  OBR.scene.onReadyChange((ready) => { if (!ready) { attackerId = null; targetId = null; drawn = []; } });
+  OBR.scene.onReadyChange((ready) => { if (!ready) { attackerId = null; targetIds = []; multi = false; drawn = []; } });
 });

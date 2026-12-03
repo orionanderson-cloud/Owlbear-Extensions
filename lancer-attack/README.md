@@ -38,7 +38,11 @@ Owl Trackers must be on in the room. Lancer Line of Sight and Lancer Auras are o
 5. Tap an option, set **Accuracy / Difficulty** with − and +, add **bonus damage** if you have any, and tap **Roll**.
    Accurate / Inaccurate and the NPC weapon's own accuracy are already counted; the target's **Soft cover** (+1 Difficulty)
    and **Hard cover** (+2) chips apply to ranged weapon attacks that aren't Seeking.
-6. The result shows the d20, accuracy dice, total vs Evasion (E-Defense for tech and Smart weapons), and the damage.
+6. **Several targets** (Blast, Burst, Line, Cone and Custom attacks): pick the weapon, then tap more tokens on the map to add
+   them; tap one again to remove it. Each target gets its own line, range and line of sight on the map, its own card with
+   cover and status (tap ⚙ to open it), and its **own attack roll**. Damage is **rolled once** and dealt to every target hit;
+   a crit target gets the higher of two damage rolls. Bonus damage is halved when there's more than one target.
+7. The result shows the d20, accuracy dice, total vs Evasion (E-Defense for tech and Smart weapons), and the damage.
    Tap **Apply**. **Undo** puts every tracker back.
 
 ### What a hit does
@@ -75,7 +79,7 @@ Players use the same tool on their own tablets and phones.
 ## Limits
 
 - Status effects other than Exposed, Shredded and Resistance (Lock On, Prone, Invisible…) aren't automatic: use the
-  accuracy buttons. Blast / Burst / Line / Cone attacks are rolled one target at a time.
+  accuracy buttons.
 - Weapon mods and talents that change damage aren't read; add them as bonus damage.
 - NPC templates' stat changes (Ultra HP and so on) come from the token's trackers; Evasion, E-Defense and Armor come
   from the class's tier.
