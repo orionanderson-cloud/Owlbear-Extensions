@@ -106,8 +106,8 @@ export function tableFor(unit, settings) {
 /** What happens when Structure/Stress reaches 0 (no roll). */
 export function finalOutcome(kind, unit, max) {
   if (kind === "structure") return { title: "Destroyed", text: "Structure 0: the mech is destroyed.", severity: 4 };
-  // NPCs Rebaked: NPCs with 1 Stress don't overheat, they become Exposed instead.
-  if (unit === "npc" && max <= 1) return { title: "Exposed", text: "1-Stress NPC: exceeding the Heat Cap makes it Exposed instead of an overheating check (NPCs Rebaked). It keeps its Stress.", severity: 2 };
+  // NPCs with 1 Stress don't roll: they go to 0 Stress and become Exposed (Orion's rule, after NPCs Rebaked).
+  if (unit !== "pc" && max <= 1) return { title: "Exposed", text: "1-Stress NPC: it goes to 0 Stress and becomes Exposed. No overheating check.", severity: 2 };
   return { title: "Reactor Meltdown", text: "Stress 0: the reactor melts down and the mech is destroyed.", severity: 4 };
 }
 

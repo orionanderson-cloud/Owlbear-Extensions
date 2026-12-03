@@ -10,7 +10,7 @@ Lancer Attack, with hand edits, and with anything else that lowers them.
 - **Undo-safe.** If Structure/Stress goes back up (Lancer Attack's Undo, a repair, a fix by hand), that many
   unrolled checks for the token are taken off the list, newest first.
 - **At 0** there's nothing to roll: the result is posted straight away (Structure 0: destroyed; Stress 0:
-  reactor meltdown; a 1-Stress non-Ultra NPC becomes Exposed instead, per NPCs Rebaked).
+  reactor meltdown; a 1-Stress NPC goes to 0 Stress and becomes Exposed, with no overheating check).
 - **Lancer Attack** labels its checks with the hit that caused them. It never adds checks by itself, so
   nothing is queued twice.
 
