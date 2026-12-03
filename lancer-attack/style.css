@@ -89,3 +89,4 @@ button.icon.small { min-width: 34px; min-height: 34px; padding: 2px; font-size: 
 .outcome.small { font-size: 16px; }
 button.icon.small { width: auto; padding: 2px 8px; }
 button.icon.small.on { border-color: var(--t); }
+.opt.blocked .opt-head { opacity: 0.55; }

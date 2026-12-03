@@ -2,6 +2,7 @@ import OBR from "./vendor/obr-sdk.js";
 import {
   describeToken, loadNpcData, rollAttack, rollDamage, resolveDamage, isUnloaded, reach, makeRng,
 } from "./stats.js";
+import { readGear } from "./gear-state.js";
 import { CHANNEL, POPOVER_ID, applyEffects, undoEffects, applyingGM, applyTheme } from "./apply.js";
 
 const params = new URLSearchParams(location.search);
@@ -52,7 +53,8 @@ async function load() {
   S.targets = S.targets.filter((t) => byId.get(t.id));
   if (!S.targets.length) { app.innerHTML = `<p class="pad">The target is gone. Pick the tokens again.</p>`; return false; }
   const npcData = loadNpcData(localStorage);
-  S.A = describeToken(byId.get(S.aId), { npcData, isGM: S.isGM });
+  attackerItem = byId.get(S.aId);
+  S.A = describeToken(attackerItem, { npcData, isGM: S.isGM });
   const ask = [];
   for (const t of S.targets) {
     t.T = describeToken(byId.get(t.id), { npcData, isGM: S.isGM });
@@ -83,6 +85,9 @@ const defense = (t) => t.T?.defense ?? t.remote?.defense ?? null;
 const targetLabel = (t) => (t.T?.kind === "unknown" && t.remote?.label) || t.T?.label || t.T?.name || "Target";
 const showNumbers = (t) => S.isGM || !t.T?.hidden;
 const byTid = (id) => S.targets.find((t) => t.id === id);
+let attackerItem = null;
+/** Charges already spent on this option, from the attacker's shared gear state. */
+const gearSpent = (o) => (attackerItem && o.gear?.key ? Number(readGear(attackerItem).spent[o.gear.key]) || 0 : 0);
 
 // ---------- option helpers ----------
 function selected() {
@@ -121,8 +126,8 @@ function warnings(o) {
   if (S.targets.some((t) => t.los === false) && !o.arcing && !o.seeking && !(blastOrBurst && S.targets.length > 1)) w.push("no line of sight");
   if (S.targets.length > 1 && !isArea(o)) w.push("one target only");
   if (o.loadingName && isUnloaded(S.A.trackers, o.loadingName)) w.push("not loaded");
-  if (o.used) w.push(`recharging (${o.recharge}+)`);
-  if (o.destroyed) w.push("destroyed");
+  if (o.blocked) w.push(o.blocked.toLowerCase());
+  else if (o.gear?.max != null) w.push(`${Math.max(0, o.gear.max - (gearSpent(o) ?? 0))}/${o.gear.max} charges`);
   if (o.rollable === false) w.push("no attack roll");
   return w;
 }
@@ -241,7 +246,7 @@ function optionRow(o, isCustom = false) {
   const w = isCustom ? [] : warnings(o);
   const kindIcon = o.kind === "tech" ? "⌁" : o.melee ? "⚔" : isArea(o) ? "✸" : "⌖";
   const summary = isCustom ? "" : [rangeText(o), damageText(o.damage), o.kind === "tech" ? "vs E-Def" : o.smart ? "Smart: vs E-Def" : ""].filter(Boolean).join(" · ");
-  return `<div class="opt${open ? " open" : ""}${w.length ? " warned" : ""}">
+  return `<div class="opt${open ? " open" : ""}${w.length ? " warned" : ""}${o.blocked ? " blocked" : ""}">
     <button class="opt-head" data-sel="${esc(o.id)}">
       <span class="k">${isCustom ? "✎" : kindIcon}</span>
       <span class="n"><b>${esc(o.name)}</b> <span class="muted">${esc(o.sub ?? "")}${!isCustom && o.rollable !== false ? ` ${signed(o.bonus)}` : ""}</span>
@@ -281,7 +286,7 @@ function renderControls(o, isCustom) {
       <button class="step" data-acc="1" title="Accuracy">+</button>
     </div>
     ${o.damage?.some((p) => p.type !== "heat") || isCustom ? `<label class="bonus">Bonus damage${many ? " (halved: several targets)" : ""} <input type="text" data-bonus placeholder="e.g. 1d6 or 2" value="${esc(S.bonusDamage)}" /></label>` : ""}
-    <button class="roll" data-act="roll" ${S.busy || (many && !isArea(o)) ? "disabled" : ""}>${label}</button>
+    <button class="roll" data-act="roll" ${S.busy || (many && !isArea(o)) || o.blocked ? "disabled" : ""}>${o.blocked ? esc(o.blocked) : label}</button>
   </div>`;
 }
 
@@ -336,7 +341,8 @@ function renderDamageRoll(r) {
   const self = [];
   if (r.selfHeat) self.push(`${r.selfHeat} heat to ${esc(S.A.label || S.A.name)}${r.overkillHeat ? " (incl. Overkill)" : ""}`);
   if (r.option.loadingName) self.push(`${esc(r.option.loadingName)} unloaded`);
-  if (r.option.recharge) self.push(`${esc(r.option.name)} marked used`);
+  if (r.option.gear?.max != null) self.push(`${esc(r.option.name)} uses a charge`);
+  if (r.option.gear?.recharge) self.push(`${esc(r.option.name)} marked used`);
   const hit = r.rows.some((row) => row.outcome === "hit" || row.outcome === "crit");
   const crit = r.rows.some((row) => row.outcome === "crit");
   const text = hit ? [r.option.onHit, crit && r.option.onCrit].filter(Boolean).join(" ") : "";
@@ -407,8 +413,10 @@ function settle() {
   }
   r.overkillHeat = (r.damage.overkillHeat ?? 0) + (critUsed ? r.critDamage.overkillHeat ?? 0 : 0);
   r.selfHeat = (o.selfHeat ?? 0) + r.overkillHeat;
-  const self = { itemId: S.aId, heat: r.selfHeat, untick: o.loadingName ? [o.loadingName] : [], markUsed: o.recharge ? o.id.slice(4) : undefined };
-  if (self.heat || self.untick.length || self.markUsed) effects.push(self);
+  const g = o.gear;
+  const useG = g && (g.max != null || g.recharge) ? g : undefined;
+  const self = { itemId: S.aId, heat: r.selfHeat, untick: o.loadingName ? [o.loadingName] : [], useGear: useG };
+  if (self.heat || self.untick.length || self.useGear) effects.push(self);
   r.effects = effects;
 }
 
@@ -579,6 +587,7 @@ OBR.onReady(async () => {
     if (!a || S.targets.some((t) => !byId.get(t.id))) return;
     // Keep tracker-dependent warnings (Loading) fresh without losing the dialog's state.
     const npcData = loadNpcData(localStorage);
+    attackerItem = a;
     S.A = describeToken(a, { npcData, isGM: S.isGM });
     for (const t of S.targets) t.T = describeToken(byId.get(t.id), { npcData, isGM: S.isGM });
     const focused = document.activeElement;

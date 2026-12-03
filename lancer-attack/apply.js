@@ -2,7 +2,8 @@
 // A player's hit is applied by the GM's client when a GM is in the room (players may not be
 // allowed to change enemy tokens); otherwise by whoever rolled it.
 
-import { TRACKERS_KEY, NPC_SHEET_KEY, applyToTrackers, undoTrackers } from "./stats.js";
+import { TRACKERS_KEY, applyToTrackers, undoTrackers } from "./stats.js";
+import { GEAR_KEY, changeGear, useGear } from "./gear-state.js";
 
 export const ID = "ringbearer-attack";
 export const CHANNEL = `${ID}/msg`;
@@ -10,16 +11,17 @@ export const POPOVER_ID = `${ID}/dialog`;
 export const LOG_KEY = `${ID}/log`; // localStorage: recent attack summaries
 
 /**
- * effects: [{ itemId, hp, heat, burn, untick: [names], markUsed: name }]
- * Returns [{ itemId, undo, usedBefore, events, structureLost, stressLost }].
+ * effects: [{ itemId, hp, heat, burn, untick: [names], useGear: { key, max, recharge } }]
+ * Returns [{ itemId, undo, gearBefore, events, structureLost, stressLost }]. gearBefore: the token's gear-state
+ * metadata before (null = it had none), so Undo can put it back.
  */
 export async function applyEffects(OBR, effects) {
   const byId = new Map();
   for (const e of effects) {
-    const prev = byId.get(e.itemId) ?? { itemId: e.itemId, hp: 0, heat: 0, burn: 0, untick: [], markUsed: [] };
+    const prev = byId.get(e.itemId) ?? { itemId: e.itemId, hp: 0, heat: 0, burn: 0, untick: [], useGear: [] };
     prev.hp += e.hp ?? 0; prev.heat += e.heat ?? 0; prev.burn += e.burn ?? 0;
     prev.untick.push(...(e.untick ?? []));
-    if (e.markUsed) prev.markUsed.push(e.markUsed);
+    if (e.useGear) prev.useGear.push(e.useGear);
     byId.set(e.itemId, prev);
   }
   const results = [];
@@ -29,11 +31,15 @@ export async function applyEffects(OBR, effects) {
       const r = applyToTrackers(item.metadata[TRACKERS_KEY], e);
       if (r.undo.length) item.metadata[TRACKERS_KEY] = r.list;
       const out = { itemId: item.id, undo: r.undo, events: r.events, structureLost: r.structureLost, stressLost: r.stressLost };
-      const sheet = item.metadata[NPC_SHEET_KEY];
-      if (e.markUsed.length && sheet?.cls) {
-        out.usedBefore = sheet.used ?? [];
-        item.metadata[NPC_SHEET_KEY] = { ...sheet, used: [...new Set([...(sheet.used ?? []), ...e.markUsed])] };
-        out.events.push(`${e.markUsed.join(", ")} used`);
+      if (e.useGear.length) {
+        // Limited charges and Recharge go into the shared gear state that the sheets read too.
+        out.gearBefore = item.metadata[GEAR_KEY] ? JSON.parse(JSON.stringify(item.metadata[GEAR_KEY])) : null;
+        changeGear(item, (st) => {
+          for (const g of e.useGear) {
+            const text = useGear(st, g);
+            if (text) out.events.push(`${g.key}: ${text}`);
+          }
+        });
       }
       results.push(out);
     }
@@ -47,7 +53,10 @@ export async function undoEffects(OBR, results) {
     for (const item of items) {
       const r = byId.get(item.id);
       if (r.undo?.length) item.metadata[TRACKERS_KEY] = undoTrackers(item.metadata[TRACKERS_KEY], r.undo);
-      if (r.usedBefore && item.metadata[NPC_SHEET_KEY]) item.metadata[NPC_SHEET_KEY] = { ...item.metadata[NPC_SHEET_KEY], used: r.usedBefore };
+      if (r.gearBefore !== undefined) {
+        if (r.gearBefore) item.metadata[GEAR_KEY] = r.gearBefore;
+        else delete item.metadata[GEAR_KEY];
+      }
     }
   });
 }

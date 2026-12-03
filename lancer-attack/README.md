@@ -59,7 +59,10 @@ Owl Trackers must be on in the room. Lancer Line of Sight and Lancer Auras are o
   only matters for the weapon's On Critical Hit text, which is shown.
 - **Misses**: **Reliable** weapons still deal their Reliable damage.
 - **The attacker**: self-heat (`Heat 2 (Self)`) and **Overkill** heat go on its Heat bar; a **Loading** weapon's orange checkbox
-  is unticked (tick it again when you reload); an NPC's **Recharge** ability is marked Used on its NPC sheet.
+  is unticked (tick it again when you reload). **Limited** gear spends a charge and **Recharge** abilities are marked used,
+  in the shared gear state (`ringbearer-gear/state`) that NPC Sheets and the mech sheet show too.
+- Options that are **destroyed**, out of **charges** or waiting to **recharge** are greyed out with the reason, and Limited
+  options show their charges left.
 
 Everyone in the room sees a notification with the roll and the result. The top-left **Lancer Attack** popover keeps the
 recent ones.
@@ -94,5 +97,6 @@ Players use the same tool on their own tablets and phones.
 - `space.js`: grid detection, Lancer Size footprints, range and line of sight between two spaces
 - `geometry.js`: copy of Lancer Line of Sight's geometry; `hexmath.js`: copy of Lancer Auras' hex maths
 - `apply.js`: writing results to tokens and the messages between players
+- `gear-state.js`: the shared destroyed / Limited / Recharge state (same file as in the other Lancer extensions)
 - `style.css`, `icon.svg`
 - `vendor/obr-sdk.js`: Owlbear Rodeo SDK 3.1.0, bundled so there's no build step

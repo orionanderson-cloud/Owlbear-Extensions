@@ -9,6 +9,7 @@ export const AURA_CONFIG_KEY = "ringbearer-auras/config";       // item metadata
 export const TRACKERS_KEY = "com.owl-trackers/trackers";
 export const HIDDEN_KEY = "com.owl-trackers/hidden";
 const TEMPLATE_NAMES = ["Veteran", "Ultra"];
+import { readGear, pcGearKeys, limitedOf, rechargeOf, cantUse } from "./gear-state.js";
 
 export const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "");
 const num = (x, d = 0) => (Number.isFinite(Number(x)) ? Number(x) : d);
@@ -171,7 +172,7 @@ export function npcOption(f, tier) {
   const onCrit = body.filter((p) => /^on crit/i.test(p)).join(" ");
   const onHit = body.filter((p) => !/^on crit/i.test(p)).join(" ");
   return {
-    id: `npc:${f.name}`, name: String(f.name).replace(/^["“]|["”]$/g, ""),
+    id: `npc:${f.name}`, rawTags: tags, name: String(f.name).replace(/^["“]|["”]$/g, ""),
     kind: isTech ? "tech" : "weapon", sub: (tags[0] ?? "").split(",")[0].trim(),
     bonus: bonus ?? 0, rollable: isWeapon || bonus !== null, acc,
     damage, ranges, ...flags, onHit, onCrit,
@@ -237,7 +238,6 @@ export function pcWeaponOptions(w, index, attackBonus) {
       damage: parseDamageText(p ? p.damage : w.damage),
       ranges: parseRangeText(p ? p.range : w.range),
       ...flags, melee: melee || undefined,
-      destroyed: w.destroyed || undefined,
       tags: tags.filter(Boolean),
       mod: w.mod?.name,
       onHit: w.d?.on_hit ?? "", onCrit: w.d?.on_crit ?? "",
@@ -264,6 +264,18 @@ function basicOptions(stats, isMech) {
   return out;
 }
 
+// ---------- shared gear state (destroyed, Limited charges, Recharge) ----------
+/**
+ * Attach the gear-state info to attack options: gear = { key, max, recharge } and blocked = the reason it
+ * can't be used now (Destroyed, No charges left, Used), or null. bonus: the mech's Limited bonus.
+ */
+function withGear(options, state, { key, tags, bonus = 0, tier = 1, recharge }) {
+  const base = limitedOf(tags, tier);
+  const info = { key, max: base == null ? null : base + bonus, recharge: recharge ?? rechargeOf(tags) };
+  const blocked = key ? cantUse(state, info) : null;
+  return options.map((o) => ({ ...o, gear: info.max != null || info.recharge ? info : { key, max: null, recharge: null }, blocked }));
+}
+
 // ---------- token -> combatant ----------
 /**
  * Everything the attack dialog needs about a token.
@@ -276,10 +288,14 @@ export function describeToken(item, { npcData, isGM }) {
   const build = item?.metadata?.[PILOT_BUILD_KEY];
   const auraSize = item?.metadata?.[AURA_CONFIG_KEY]?.size;
   const base = { id: item?.id, name, trackers, hidden, auraSize: typeof auraSize === "number" ? auraSize : null };
+  const gear = readGear(item);
+  const keys = build ? pcGearKeys(build) : null;
   if (build?.kind === "mech" && build.mech) {
     const s = build.mech.stats ?? {};
     const options = [
-      ...(build.mech.weapons ?? []).flatMap((w, i) => pcWeaponOptions(w, i, num(s.attack, num(build.pilot?.grit)))),
+      ...(build.mech.weapons ?? []).flatMap((w, i) => withGear(pcWeaponOptions(w, i, num(s.attack, num(build.pilot?.grit))), gear, {
+        key: keys.weapons[i], tags: [...(w.tags ?? []), ...(w.profiles ?? []).flatMap((p) => p.tags ?? [])], bonus: num(s.limited),
+      })),
       ...basicOptions({ ...s, attack: num(s.attack, num(build.pilot?.grit)) }, true),
     ];
     return {
@@ -292,7 +308,9 @@ export function describeToken(item, { npcData, isGM }) {
     const f = build.pilot.foot ?? {};
     const grit = num(build.pilot.grit);
     const options = [
-      ...(build.pilot.gear ?? []).filter((g) => g.kind === "Weapon" && g.damage).flatMap((w, i) => pcWeaponOptions(w, i, grit)),
+      ...(build.pilot.gear ?? []).flatMap((w, i) => (w.kind === "Weapon" && w.damage
+        ? withGear(pcWeaponOptions(w, i, grit), gear, { key: keys.gear[i], tags: w.tags ?? [], bonus: 0 })
+        : [])),
       ...basicOptions({ attack: grit }, false),
     ];
     return {
@@ -308,8 +326,7 @@ export function describeToken(item, { npcData, isGM }) {
     const t = (cls.tiers ?? [])[tier - 1] ?? {};
     const options = npcFeatures(npcData, npc, isGM).map((f) => npcOption(f, tier)).filter(Boolean)
       .map((o) => ({
-        ...o,
-        used: !!o.recharge && (npc.used ?? []).includes(o.id.slice(4)),
+        ...withGear([o], gear, { key: o.id.slice(4), tags: o.rawTags, tier, recharge: o.recharge })[0],
         ...(o.kind === "tech" && !o.ranges.length ? { ranges: [{ type: "Range", val: num(t.Sensors, 10) }], sensors: true } : {}),
       }));
     const heat = num(t["Heat Cap"], NaN);
