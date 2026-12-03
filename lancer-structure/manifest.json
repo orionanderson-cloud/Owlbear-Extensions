@@ -1,0 +1,16 @@
+{
+  "name": "Lancer Structure & Stress",
+  "version": "1.0.0",
+  "manifest_version": 1,
+  "author": "Orion",
+  "description": "Rolls Lancer Structure damage and Overheating checks when a token loses Structure or Stress, with tables per unit type.",
+  "icon": "https://orionanderson-cloud.github.io/Owlbear-Extensions/lancer-structure/icon.svg",
+  "background_url": "https://orionanderson-cloud.github.io/Owlbear-Extensions/lancer-structure/background.html",
+  "action": {
+    "title": "Structure & Stress",
+    "icon": "https://orionanderson-cloud.github.io/Owlbear-Extensions/lancer-structure/icon.svg",
+    "popover": "https://orionanderson-cloud.github.io/Owlbear-Extensions/lancer-structure/action.html",
+    "height": 600,
+    "width": 380
+  }
+}
