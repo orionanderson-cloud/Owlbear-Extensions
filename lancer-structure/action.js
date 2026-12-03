@@ -1,9 +1,11 @@
 import OBR from "./vendor/obr-sdk.js";
 import {
   QUEUE_KEY, SETTINGS_KEY, readQueue, readSettings, rollEntry, pickSet, dismiss, editEntry, clearDone,
-  chosen, KIND_LABEL,
+  chosen, KIND_LABEL, noteGear,
 } from "./logic.js";
 import { TABLES, UNIT_LABEL, tableFor } from "./tables.js";
+import { gearOptions, byMount, loadNpcData } from "./gear.js";
+import { changeGear } from "./gear-state.js";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -88,13 +90,36 @@ function openCard(e) {
     </div></li>`;
 }
 
+/** System Trauma: pick the weapon(s) or system to destroy, written to the token's gear state. */
+function traumaPicker(e, c) {
+  const lost = e.gearLost?.length ? `<div class="sub">Destroyed: <b>${esc(e.gearLost.join(", "))}</b></div>` : "";
+  if (c.title !== "System Trauma" || !c.sub || e.gearDone || !canRoll(e)) return lost;
+  const item = items.get(e.itemId);
+  if (!item) return lost;
+  const opts = gearOptions(item, loadNpcData(localStorage));
+  const done = `<button class="small" data-act="gearDone" data-id="${e.id}">${e.gearLost?.length ? "Done" : "Mark it by hand instead"}</button>`;
+  if (!opts.source) return `${lost}<div class="picker muted small">No loadout on this token to pick from. Mark it on the sheet. ${done}</div>`;
+  let want = c.sub.value <= 3 ? "weapons" : "systems";
+  let note = want === "weapons" ? "Tap each weapon on one mount to destroy it." : "Tap the system to destroy.";
+  if (!opts[want].length) {
+    want = want === "weapons" ? "systems" : "weapons";
+    note = `No valid ${want === "weapons" ? "systems" : "weapons"} left, so it becomes the other result. ${want === "weapons" ? "Tap each weapon on one mount." : "Tap a system."}`;
+  }
+  if (!opts[want].length) return `${lost}<div class="picker small"><b>No weapons or systems left: this becomes a Direct Hit.</b> ${done}</div>`;
+  const btn = (g) => `<button class="gear" data-act="destroy" data-id="${e.id}" data-key="${esc(g.key)}">${esc(g.label)}</button>`;
+  const list = want === "weapons" && opts.source === "pc"
+    ? byMount(opts.weapons).map((m) => `<div class="mount"><span class="muted small">${esc(m.mount)}</span><div class="row">${m.items.map(btn).join("")}</div></div>`).join("")
+    : `<div class="row">${opts[want].map(btn).join("")}</div>`;
+  return `${lost}<div class="picker"><div class="muted small">${esc(note)}</div>${list}<div>${done}</div></div>`;
+}
+
 function doneCard(e) {
   const c = chosen(e);
   if (!c) return "";
   const by = e.result.by === "auto" ? " · rolled automatically" : e.result.by ? ` · rolled by ${esc(e.result.by)}` : "";
   const other = !e.result.final && e.result.sets.length > 1
     ? `<div class="muted small">Other roll: [${e.result.sets[1 - e.result.pick].dice.join(", ")}] ${esc(e.result.sets[1 - e.result.pick].title)}</div>` : "";
-  return `<li class="card done">${headHtml(e)}${outcomeHtml(c)}${other}
+  return `<li class="card done">${headHtml(e)}${outcomeHtml(c)}${traumaPicker(e, c)}${other}
     ${e.result.final ? "" : `<div>${tableLine(e)}<span class="muted small">${by}</span></div>`}</li>`;
 }
 
@@ -142,6 +167,13 @@ async function onAction(ev) {
     else if (act === "unit") await update((q) => editEntry(q, id, { unit: UNITS[(UNITS.indexOf(e.unit) + 1) % UNITS.length] }));
     else if (act === "less") await update((q) => editEntry(q, id, { dice: e.dice - 1 }));
     else if (act === "more") await update((q) => editEntry(q, id, { dice: e.dice + 1 }));
+    else if (act === "destroy") {
+      const key = btn.dataset.key;
+      await OBR.scene.items.updateItems([e.itemId], (its) => { for (const it of its) changeGear(it, (g) => { if (!g.destroyed.includes(key)) g.destroyed.push(key); }); });
+      const sys = chosen(e)?.sub?.value > 3;
+      await update((q) => noteGear(q, id, { label: key, done: sys }));
+    }
+    else if (act === "gearDone") await update((q) => noteGear(q, id, { done: true }));
     else if (act === "twice") await update((q) => editEntry(q, id, { twice: btn.checked }));
     status("");
   } catch (err) {

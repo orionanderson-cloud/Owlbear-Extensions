@@ -215,6 +215,15 @@ export function editEntry(queue, id, change) {
   });
 }
 
+/** Record gear destroyed by a check's result (shown on its card). done = no more picks. */
+export function noteGear(queue, id, { label, done }) {
+  return patch(queue, id, (e) => ({
+    ...e,
+    gearLost: label ? [...(e.gearLost ?? []), label] : e.gearLost ?? [],
+    gearDone: done || e.gearDone || false,
+  }));
+}
+
 export function clearDone(queue) {
   return { entries: queue.entries.filter((e) => e.status === "pending" || e.status === "choose") };
 }

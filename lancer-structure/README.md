@@ -44,6 +44,12 @@ with − / +, and switch Roll twice on or off.
   **Use this one**. **Skip** drops a check without rolling.
 - **Results:** the latest results, newest first, with the dice (lowest highlighted, double 1s in red) and the
   sub-rolls the result asks for (System Trauma's d6, Meltdown's turn count).
+- **System Trauma** (core table) shows the token's weapons or systems that can still be lost: tap the
+  weapons on one mount (grouped by mount for PCs) or the system, and they're marked destroyed on the token,
+  so NPC Sheets and the mech sheet show them as destroyed (`gear-state.js`, shared with those extensions).
+  Destroyed gear and Limited gear with no charges left aren't offered; if nothing of that kind is left it
+  offers the other kind, and with nothing at all it says the result becomes a Direct Hit. NPC loadouts come
+  from NPC Sheets (its data has to be loaded in that browser); PC loadouts from Lancer Pilot Import.
 - The icon's badge counts checks waiting to be rolled. Everyone gets a notification when a check comes in and
   when it's rolled. Players don't see checks or notifications for hidden tokens.
 
