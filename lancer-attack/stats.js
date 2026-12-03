@@ -445,6 +445,7 @@ export function applyToTrackers(trackers, effect) {
   };
   const get = (name) => { const i = findTracker(list, name); return i >= 0 ? i : null; };
 
+  let structureLost = 0, stressLost = 0;
   let dmg = Math.max(0, num(effect.hp));
   if (dmg > 0) {
     const os = get("Overshield");
@@ -456,15 +457,24 @@ export function applyToTrackers(trackers, effect) {
     const hp = get("HP");
     if (hp !== null && dmg > 0) {
       snap(hp);
-      const left = num(list[hp].value) - dmg;
+      let left = num(list[hp].value) - dmg;
       if (left > 0) { list[hp].value = left; events.push(`HP −${dmg}`); }
       else {
+        // Damage past 0 HP wraps around: each time HP runs out, lose 1 Structure and carry the rest into full HP.
         const st = get("Structure");
+        const max = num(list[hp].max, 0);
         if (st !== null) {
           snap(st);
-          list[st].value = Math.max(0, num(list[st].value) - 1);
-          if (list[st].value <= 0) { list[hp].value = 0; events.push("HP 0, Structure 0: destroyed"); }
-          else { list[hp].value = num(list[hp].max, 0); events.push(`HP 0: −1 Structure (${list[st].value} left), roll structure damage`); }
+          let lost = 0;
+          while (left <= 0 && num(list[st].value) > 0) {
+            list[st].value = num(list[st].value) - 1;
+            lost++;
+            if (list[st].value > 0 && max > 0) left += max;
+            else break;
+          }
+          structureLost = lost;
+          if (num(list[st].value) <= 0) { list[hp].value = 0; events.push(`HP 0: −${lost} Structure, Structure 0: destroyed`); }
+          else { list[hp].value = left; events.push(`−${lost} Structure (${list[st].value} left), HP ${left}/${max}: roll structure damage${lost > 1 ? ` ×${lost}` : ""}`); }
         } else { list[hp].value = 0; events.push("HP 0: down"); }
       }
     } else if (hp === null && dmg > 0) events.push(`${dmg} damage (no HP tracker)`);
@@ -481,6 +491,7 @@ export function applyToTrackers(trackers, effect) {
         if (s !== null) {
           snap(s);
           list[s].value = Math.max(0, num(list[s].value) - 1);
+          stressLost = 1;
           list[h].value = 0;
           events.push(list[s].value <= 0 ? `Heat +${heatIn}: over cap, Stress 0: reactor meltdown / destroyed` : `Heat +${heatIn}: over cap, −1 Stress (${list[s].value} left), roll overheating`);
         } else { list[h].value = max; events.push(`Heat +${heatIn} (at cap)`); }
@@ -498,7 +509,7 @@ export function applyToTrackers(trackers, effect) {
     const i = list.findIndex((t) => t?.variant === "checkbox" && t.checked && (norm(t.name) === norm(n) || new RegExp(`^${norm(n)}\\d+$`).test(norm(t.name))));
     if (i >= 0) { snap(i); list[i].checked = false; events.push(`${list[i].name} unloaded`); }
   }
-  return { list, events, undo };
+  return { list, events, undo, structureLost, stressLost };
 }
 
 /** Put tracker values back from an undo list. */

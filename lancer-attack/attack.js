@@ -338,7 +338,10 @@ async function apply() {
     r.results = results;
     const ev = r.applied.filter((x) => x.itemId === S.tId).flatMap((x) => x.events);
     const destroyed = ev.some((e) => /destroyed|meltdown/i.test(e));
-    await send({ type: "log", text: `${summary(r)}${ev.length ? ` (${ev.join(", ")})` : ""}`, variant: destroyed ? "ERROR" : r.outcome === "miss" ? "DEFAULT" : "INFO" }, "ALL");
+    // structureLost / stressLost per token, so a Structure/Stress roller can listen for them.
+    const losses = r.applied.filter((x) => x.structureLost || x.stressLost)
+      .map((x) => ({ itemId: x.itemId, structureLost: x.structureLost ?? 0, stressLost: x.stressLost ?? 0 }));
+    await send({ type: "log", text: `${summary(r)}${ev.length ? ` (${ev.join(", ")})` : ""}`, variant: destroyed ? "ERROR" : r.outcome === "miss" ? "DEFAULT" : "INFO", losses }, "ALL");
   } catch (err) {
     S.error = `Couldn't change the tokens: ${err?.message ?? err}`;
   }

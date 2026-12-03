@@ -11,7 +11,7 @@ export const LOG_KEY = `${ID}/log`; // localStorage: recent attack summaries
 
 /**
  * effects: [{ itemId, hp, heat, burn, untick: [names], markUsed: name }]
- * Returns [{ itemId, undo, usedBefore, events }].
+ * Returns [{ itemId, undo, usedBefore, events, structureLost, stressLost }].
  */
 export async function applyEffects(OBR, effects) {
   const byId = new Map();
@@ -28,7 +28,7 @@ export async function applyEffects(OBR, effects) {
       const e = byId.get(item.id);
       const r = applyToTrackers(item.metadata[TRACKERS_KEY], e);
       if (r.undo.length) item.metadata[TRACKERS_KEY] = r.list;
-      const out = { itemId: item.id, undo: r.undo, events: r.events };
+      const out = { itemId: item.id, undo: r.undo, events: r.events, structureLost: r.structureLost, stressLost: r.stressLost };
       const sheet = item.metadata[NPC_SHEET_KEY];
       if (e.markUsed.length && sheet?.cls) {
         out.usedBefore = sheet.used ?? [];
