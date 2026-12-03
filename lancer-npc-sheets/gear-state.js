@@ -68,6 +68,9 @@ export function limitedOf(tags, tier = 1) {
 /** Does it have the Limited tag at all (even "Limited 2d6")? */
 export const isLimited = (tags) => /\bLimited\b/i.test(Array.isArray(tags) ? tags.join(", ") : String(tags ?? ""));
 
+/** Gear with the Indestructible tag can't be destroyed. */
+export const isIndestructible = (tags) => /\bIndestructible\b/i.test(Array.isArray(tags) ? tags.join(", ") : String(tags ?? ""));
+
 /** "Recharge 5+" -> 5, else null. */
 export function rechargeOf(tags) {
   const m = (Array.isArray(tags) ? tags.join(", ") : String(tags ?? "")).match(/\bRecharge\s+(\d)\+?/i);

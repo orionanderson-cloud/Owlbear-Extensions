@@ -6,6 +6,8 @@
 // The build itself (stats, loadout, talents...) goes on the token at BUILD_KEY so the
 // sheet can show it to everyone in the room.
 
+import { writeGear, pcGearKeys } from "./gear-state.js";
+
 export const ID = "ringbearer-pilot-import";
 export const BUILD_KEY = `${ID}/build`;
 export const STORE_KEY = `${ID}/pilots`;
@@ -244,11 +246,27 @@ export async function applyPlan(OBR, plan, options) {
         names = merged.names;
       }
       item.metadata[BUILD_KEY] = { ...makeBuild(p.pilot, p.mechId), trk: names };
+      seedGear(item, item.metadata[BUILD_KEY], options.start);
       if (options.hidden === "hide") item.metadata[HIDDEN_KEY] = true;
       if (options.hidden === "show") item.metadata[HIDDEN_KEY] = false;
     }
   });
   return dropped;
+}
+
+/**
+ * Destroyed gear / Limited charges / Recharge on the token (gear-state.js), by starting values:
+ * full = everything repaired and recharged; cc = destroyed as marked in Comp/Con; keep = left as it is.
+ */
+export function seedGear(item, build, start) {
+  if (start === "keep") return;
+  const s = { destroyed: [], spent: {}, used: [] };
+  if (start === "cc") {
+    const k = pcGearKeys(build);
+    (build.mech?.weapons ?? []).forEach((w, i) => { if (w.destroyed) s.destroyed.push(k.weapons[i]); });
+    (build.mech?.systems ?? []).forEach((x, i) => { if (x.destroyed) s.destroyed.push(k.systems[i]); });
+  }
+  writeGear(item, s);
 }
 
 export function applyTheme(OBR) {

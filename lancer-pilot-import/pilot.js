@@ -168,6 +168,7 @@ function snapWeapon(core, slot) {
   }
   if (num(d.sp)) o.sp = num(d.sp);
   if (slot.w.destroyed) o.destroyed = true;
+  if (num(slot.w.maxUses) > 0) o.maxUses = num(slot.w.maxUses); // Comp/Con's own count, used when Limited has no plain number
   if (slot.w.mod) {
     const m = resolve(core, "mods", slot.w.mod);
     o.mod = { id: m.id, name: m.name };
@@ -188,6 +189,7 @@ function snapSystem(core, entry, integrated) {
   if (entry.destroyed) o.destroyed = true;
   const uses = firstNum(entry.currentUses, entry.uses);
   if (uses !== undefined && (entry.maxUses || /Limited/.test(o.tags.join(" ")))) o.uses = uses;
+  if (num(entry.maxUses) > 0) o.maxUses = num(entry.maxUses);
   if (!r.core) o.d = trimDef(d);
   return o;
 }

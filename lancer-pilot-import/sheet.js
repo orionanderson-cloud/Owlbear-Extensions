@@ -1,12 +1,19 @@
 import OBR from "./vendor/obr-sdk.js";
 import { loadCore, tagText, damageText, rangeText } from "./pilot.js";
 import { POPOVER_ID, BUILD_KEY, TRACKERS_KEY, HIDDEN_KEY, OVERCHARGE_COSTS, esc, loadPilots, applyTheme } from "./common.js";
+import {
+  readGear, changeGear, limitedOf, isLimited, isIndestructible, rechargeOf, pcGearKeys, applyGearAction, rollRecharges, rechargeText,
+  fullRepair, gearBarHTML, gearCardClass, gearSummaryHTML, wireGear,
+} from "./gear-state.js";
 
 const $ = (id) => document.getElementById(id);
 const itemId = new URL(location.href).searchParams.get("item");
 let core = null;
 let item = null;
 let isGM = false;
+let gear = readGear(null); // destroyed / Limited / Recharge state on the token (gear-state.js)
+let gearOnSheet = [];      // gear controls shown this render
+let lastRoll = "";         // result of the last "Roll recharge"
 
 // ---------- rules text ----------
 // Lancer data uses a little HTML (<br>, <ul>, <b>...). Keep only those tags, with no attributes.
@@ -35,14 +42,30 @@ function defOf(kind, x) {
 
 const build = () => item?.metadata?.[BUILD_KEY];
 
+/**
+ * Gear controls for a weapon, system or piece of pilot gear. Anyone in the room can use them, like the trackers.
+ * limitedBonus: the mech's +Limited from ENG (mech gear only).
+ */
+function gearFor(key, x, { destroyable, limitedBonus = 0 }) {
+  const tags = [...(x.tags ?? []), ...(x.profiles ?? []).flatMap((p) => p.tags ?? [])];
+  let max = limitedOf(tags);
+  if (max != null) max += limitedBonus;
+  else if (isLimited(tags) && x.maxUses) max = x.maxUses; // e.g. "Limited 2d6", rolled in Comp/Con
+  const info = { key, destroyable: destroyable && !isIndestructible(tags), max, recharge: rechargeOf(tags) };
+  if (!info.destroyable && info.max == null && !info.recharge) return null;
+  gearOnSheet.push(info);
+  return { bar: gearBarHTML(gear, info, true), cls: gearCardClass(gear, info) };
+}
+
 function actionsHTML(list) {
   return (list ?? []).map((a) => `<div class="act"><span class="an">${esc(a.name ?? "")}</span>${a.activation ? ` <span class="sub">(${esc(a.activation)})</span>` : ""}${a.trigger ? `<div><i>Trigger:</i> ${html(a.trigger)}</div>` : ""}${a.detail ? `<div>${html(a.detail)}</div>` : ""}</div>`).join("");
 }
 
-function card({ name, meta = "", tags = [], line = "", body = "", cls = "", open = false }) {
+function card({ name, meta = "", tags = [], line = "", body = "", cls = "", open = false, gear: g = null }) {
   const t = tags.filter(Boolean);
-  return `<article class="feat ${cls}">
+  return `<article class="feat ${cls} ${g?.cls ?? ""}">
     <header><span class="fname">${esc(name)}</span>${meta ? `<span class="meta">${esc(meta)}</span>` : ""}</header>
+    ${g?.bar ?? ""}
     ${line ? `<div class="wline">${line}</div>` : ""}
     ${t.length ? `<div class="tags">${t.map(esc).join(" · ")}</div>` : ""}
     ${body ? (open ? `<div class="body">${body}</div>` : `<details class="body"><summary>Details</summary>${body}</details>`) : ""}
@@ -100,7 +123,7 @@ function frameHTML(m) {
   return `<h2>Frame</h2><div class="group">${traits}${coreHTML}</div>`;
 }
 
-function weaponHTML(w) {
+function weaponHTML(w, key, limitedBonus) {
   const d = defOf("weapons", w) ?? {};
   const line = [
     w.damage ? `<span><b>Damage</b> ${esc(w.damage)}</span>` : "",
@@ -124,16 +147,16 @@ function weaponHTML(w) {
   return card({
     name: w.name + (w.mod ? ` + ${w.mod.name}` : ""),
     meta: [w.mount, [w.size, w.type].filter(Boolean).join(" ")].filter(Boolean).join(" · "),
-    tags: w.tags, line, body, cls: w.destroyed ? "destroyed" : "",
+    tags: w.tags, line, body, gear: gearFor(key, w, { destroyable: true, limitedBonus }),
   });
 }
 
-function systemHTML(s) {
+function systemHTML(s, key, limitedBonus) {
   const d = defOf("systems", s) ?? {};
   const body = [d.effect ? html(d.effect) : "", actionsHTML(d.actions),
     ...(d.deployables ?? []).map((x) => `<div class="act"><span class="an">${esc(x.name)}</span> <span class="sub">${esc([x.type, x.size ? `Size ${x.size}` : "", x.hp ? `HP ${x.hp}` : "", x.evasion ? `Evasion ${x.evasion}` : "", x.edef ? `E-Def ${x.edef}` : ""].filter(Boolean).join(" · "))}</span>${x.detail ? `<div>${html(x.detail)}</div>` : ""}</div>`)].join("");
-  const meta = [s.integrated ? "Integrated" : "", s.sp ? `${s.sp} SP` : "", s.uses !== undefined ? `Uses ${s.uses}` : ""].filter(Boolean).join(" · ");
-  return card({ name: s.name, meta, tags: s.tags, body, cls: s.destroyed ? "destroyed" : "" });
+  const meta = [s.integrated ? "Integrated" : "", s.sp ? `${s.sp} SP` : ""].filter(Boolean).join(" · ");
+  return card({ name: s.name, meta, tags: s.tags, body, gear: gearFor(key, s, { destroyable: true, limitedBonus }) });
 }
 
 function talentHTML(t) {
@@ -162,10 +185,11 @@ function pilotHTML(p, onFoot) {
     out.push(`<h2>Core bonuses</h2><div class="group">${p.coreBonuses.map((c) => card({ name: c.name, body: html((defOf("core_bonuses", c) ?? {}).effect) })).join("")}</div>`);
   }
   if (p.gear?.length) {
-    out.push(`<h2>Pilot gear</h2><div class="group">${p.gear.map((g) => {
+    const keys = pcGearKeys(build()).gear;
+    out.push(`<h2>Pilot gear</h2><div class="group">${p.gear.map((g, i) => {
       const d = defOf("pilot_gear", g) ?? {};
       const line = [g.damage ? `<span><b>Damage</b> ${esc(g.damage)}</span>` : "", g.range ? `<span><b>Range</b> ${esc(g.range)}</span>` : ""].join("");
-      return card({ name: g.name, meta: g.kind, tags: g.tags ?? [], line, body: html(d.effect || d.description) + actionsHTML(d.actions) });
+      return card({ name: g.name, meta: g.kind, tags: g.tags ?? [], line, body: html(d.effect || d.description) + actionsHTML(d.actions), gear: gearFor(keys[i], g, { destroyable: false }) });
     }).join("")}</div>`);
   }
   return out.join("");
@@ -185,6 +209,8 @@ function render() {
     ? `${p.callsign}${p.name ? ` (${p.name})` : ""} · ${m.frame.name}${m.frame.mechtype?.length ? ` · ${m.frame.mechtype.join("/")}` : ""} · LL${p.level}`
     : `${p.name || "Pilot"} on foot · LL${p.level}${p.background ? ` · ${p.background}` : ""}`;
   const parts = [];
+  gearOnSheet = [];
+  const keys = pcGearKeys(b);
   if (m) {
     const s = m.stats ?? {};
     parts.push(statGrid([
@@ -194,8 +220,9 @@ function render() {
       ["Grit", `+${p.grit}`], ["Size", s.size], ["Limited", s.limited ? `+${s.limited}` : undefined], ["SP", s.sp],
     ]));
     parts.push(frameHTML(m));
-    if (m.weapons?.length) parts.push(`<h2>Weapons</h2><div class="group">${m.weapons.map(weaponHTML).join("")}</div>`);
-    if (m.systems?.length) parts.push(`<h2>Systems</h2><div class="group">${m.systems.map(systemHTML).join("")}</div>`);
+    const lb = Number(s.limited) || 0;
+    if (m.weapons?.length) parts.push(`<h2>Weapons</h2><div class="group">${m.weapons.map((w, i) => weaponHTML(w, keys.weapons[i], lb)).join("")}</div>`);
+    if (m.systems?.length) parts.push(`<h2>Systems</h2><div class="group">${m.systems.map((x, i) => systemHTML(x, keys.systems[i], lb)).join("")}</div>`);
     parts.push(`<details class="cat"><summary>Pilot: ${esc(p.callsign)}</summary>${pilotHTML(p, true)}</details>`);
   } else {
     parts.push(pilotHTML(p, true));
@@ -207,13 +234,36 @@ function render() {
       <div class="hase"><span>HULL ${p.hase[0]}</span><span>AGI ${p.hase[1]}</span><span>SYS ${p.hase[2]}</span><span>ENG ${p.hase[3]}</span></div>
       ${trackersHTML()}
     </div>
-    <div class="scroll">${parts.join("")}
+    <div class="scroll">${gearSummaryHTML(gear, gearOnSheet, true, lastRoll)}${parts.join("")}
       <div class="sub">Imported from Comp/Con${b.at ? ` ${new Date(b.at).toLocaleDateString()}` : ""}${m?.statsFrom === "calculated" ? ". Stats calculated from the build" : ""}.</div>
     </div>
   </div>`;
   document.querySelector(".scroll").scrollTop = scroll;
   $("close").onclick = () => OBR.popover.close(POPOVER_ID);
   wireTrackers();
+  wireGear(document, {
+    onAction: (act, key, max) => { lastRoll = ""; saveGear((g) => applyGearAction(g, act, key, max)); },
+    onAll: async (what) => {
+      if (what === "roll") {
+        let r;
+        await saveGear((g) => { r = rollRecharges(g, gearOnSheet); });
+        lastRoll = rechargeText(r);
+        render();
+        OBR.notification.show(`${build()?.mech?.name ?? build()?.pilot?.callsign ?? "Mech"} recharge: ${lastRoll}`, "INFO").catch(() => {});
+      } else if (what === "repair") {
+        lastRoll = "";
+        await saveGear(fullRepair);
+      }
+    },
+  });
+}
+
+async function saveGear(fn) {
+  let next = gear;
+  await OBR.scene.items.updateItems([itemId], (items) => {
+    for (const it of items) next = changeGear(it, fn);
+  });
+  gear = next;
 }
 
 function wireTrackers() {
@@ -243,12 +293,14 @@ OBR.onReady(async () => {
   const [found] = await OBR.scene.items.getItems([itemId]);
   item = found;
   if (!item) { OBR.popover.close(POPOVER_ID); return; }
+  gear = readGear(item);
   render();
   OBR.scene.items.onChange((items) => {
     const next = items.find((i) => i.id === itemId);
     if (!next) { OBR.popover.close(POPOVER_ID); return; }
     const focused = document.activeElement?.matches?.("input[type=number]");
     item = next;
+    gear = readGear(item);
     if (!focused) render();
   });
 });

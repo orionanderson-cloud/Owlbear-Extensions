@@ -1,6 +1,10 @@
 import OBR from "./vendor/obr-sdk.js";
 import { activeFeatures, featureTrackers, writeFeatureTrackers } from "./npc-feature-trackers.js";
 import {
+  GEAR_KEY, readGear, writeGear, changeGear, limitedOf, rechargeOf, isIndestructible, applyGearAction, rollRecharges, rechargeText,
+  fullRepair, gearBarHTML, gearCardClass, gearSummaryHTML, wireGear,
+} from "./gear-state.js";
+import {
   POPOVER_ID, SHEET_KEY, TRACKERS_KEY, TEMPLATE_NAMES,
   loadData, saveData, allClassNames, getClass, getTemplate, sheetForItem, tokenName,
   renderParagraph, renderFeature, applyTheme,
@@ -18,16 +22,28 @@ let sheet = {
 };
 let isGM = true;      // players get a read-only view
 let hiddenShown = 0;  // hidden picks met while rendering (player view shows a warning)
-let usedOnSheet = {}; // used recharge abilities shown this render: name -> recharge number
-let lastRoll = "";    // result of the last "Roll recharges"
+let gear = readGear(null); // destroyed / Limited / Recharge state on the token (gear-state.js)
+let gearOnSheet = [];      // gear controls shown this render
+let lastRoll = "";         // result of the last "Roll recharge"
 
-// Features with "Recharge N+" get a Ready/Used switch, stored on the token by feature name.
+// Weapons and systems can be destroyed; traits, reactions and template features can't.
+const DESTROYABLE = /^(Auxiliary|Main|Heavy|Superheavy)\s+\w+|^System\b|^(Quick|Full) Tech\b/i;
+
+// Every feature gets gear controls where they apply: Destroy/Repair, Limited charges, Recharge Ready/Used.
+// Taken-but-unticked options in the GM's pick lists (opts.pickable && !opts.picked) get none.
 function feat(f, opts = {}) {
-  const m = (f.tags ?? []).join(" ").match(/Recharge (\d)\+/);
-  if (m) {
-    const used = (sheet.used ?? []).includes(f.name);
-    if (used) usedOnSheet[f.name] = Number(m[1]);
-    opts = { ...opts, recharge: { n: Number(m[1]), used, key: f.name, editable: isGM } };
+  if (!opts.pickable || opts.picked) {
+    const tags = f.tags ?? [];
+    const info = {
+      key: f.name,
+      destroyable: DESTROYABLE.test(String(tags[0] ?? "").trim()) && !isIndestructible(tags),
+      max: limitedOf(tags, sheet.tier || 1),
+      recharge: rechargeOf(tags),
+    };
+    if (info.destroyable || info.max != null || info.recharge) {
+      gearOnSheet.push(info);
+      opts = { ...opts, gear: { bar: gearBarHTML(gear, info, isGM && !!item), cls: gearCardClass(gear, info) } };
+    }
   }
   return renderFeature(f, showTier, opts);
 }
@@ -37,16 +53,28 @@ let inOBR = false;
 // ---------- saving ----------
 async function persist() {
   if (!item || !inOBR || !isGM) return;
-  const { guessed, ...save } = sheet;
+  const { guessed, used, ...save } = sheet; // "used" moved to the shared gear state
   // Reaction and Loading checkboxes on the token follow the class, templates and taken picks.
   const ft = data ? featureTrackers(activeFeatures(data, save)) : null;
   await OBR.scene.items.updateItems([item.id], (items) => {
     for (const it of items) {
+      if (!it.metadata[GEAR_KEY]) writeGear(it, readGear(it)); // carry over Recharge marks saved by NPC Sheets 1.3
       it.metadata[SHEET_KEY] = save;
       if (ft) writeFeatureTrackers(it, ft, true);
     }
   });
   sheet.guessed = false;
+}
+
+// Change the token's gear state (and the copy this sheet renders from).
+async function saveGear(fn) {
+  if (!item || !isGM) return;
+  if (!inOBR) { fn(gear); return; } // standalone preview
+  let next = gear;
+  await OBR.scene.items.updateItems([item.id], (items) => {
+    for (const it of items) next = changeGear(it, fn);
+  });
+  gear = next;
 }
 
 // ---------- trackers (Owl Trackers) ----------
@@ -169,7 +197,7 @@ function render() {
 
   let body = "";
   hiddenShown = 0;
-  usedOnSheet = {};
+  gearOnSheet = [];
   if (!cls && !isGM) {
     body = `<div class="muted">There's no NPC sheet for this token.</div>`;
   } else if (!cls) {
@@ -184,10 +212,7 @@ function render() {
       const g = groupsHTML(tdoc, t, { fold: true, extra });
       templates += `<h1 class="tmpl-title">${esc(t)} template</h1>${g.main}`;
     }
-    const nUsed = Object.keys(usedOnSheet).length;
-    const rollbar = isGM && (nUsed || lastRoll)
-      ? `<div class="rollbar">${nUsed ? `<button id="rollRc" title="Roll one d6 for all used Recharge abilities">Roll recharge (${nUsed} used)</button>` : ""}<span class="res">${esc(lastRoll)}</span></div>`
-      : "";
+    const rollbar = gearSummaryHTML(gear, gearOnSheet, isGM && !!item, lastRoll);
     const warn = !isGM && hiddenShown > 0 ? `<div class="unknown">⚠ At least one unknown feature</div>` : "";
     body = `
       ${trackersHTML()}
@@ -265,28 +290,20 @@ function wire() {
       await persist();
     });
   });
-  document.querySelectorAll("[data-use]").forEach((b) => {
-    b.onclick = keep(async () => {
-      const k = b.dataset.use;
-      const u = sheet.used ?? [];
-      sheet.used = u.includes(k) ? u.filter((x) => x !== k) : [...u, k];
-      lastRoll = "";
-      await persist();
-    });
-  });
-  if ($("rollRc")) $("rollRc").onclick = keep(async () => {
-    // One d6 per NPC turn, checked against every used Recharge ability.
-    const r = 1 + Math.floor(Math.random() * 6);
-    const back = [], still = [];
-    let used = [...(sheet.used ?? [])];
-    for (const [name, n] of Object.entries(usedOnSheet)) {
-      if (r >= n) { used = used.filter((x) => x !== name); back.push(name); }
-      else still.push(`${name} (${n}+)`);
-    }
-    sheet.used = used;
-    lastRoll = `Rolled ${r}. ${back.length ? `Recharged: ${back.join(", ")}.` : "Nothing recharged."}${still.length ? ` Still used: ${still.join(", ")}.` : ""}`;
-    await persist();
-    if (inOBR) OBR.notification.show(`${tokenName(item) || "NPC"} recharge: ${lastRoll}`, "INFO").catch(() => {});
+  wireGear(document, {
+    onAction: keep(async (act, key, max) => { lastRoll = ""; await saveGear((g) => applyGearAction(g, act, key, max)); }),
+    onAll: keep(async (what) => {
+      if (what === "roll") {
+        // One d6 per NPC turn, checked against every used Recharge ability.
+        let r;
+        await saveGear((g) => { r = rollRecharges(g, gearOnSheet); });
+        lastRoll = rechargeText(r);
+        if (inOBR) OBR.notification.show(`${tokenName(item) || "NPC"} recharge: ${lastRoll}`, "INFO").catch(() => {});
+      } else if (what === "repair") {
+        lastRoll = "";
+        await saveGear(fullRepair);
+      }
+    }),
   });
   document.querySelectorAll("[data-hide]").forEach((c) => {
     c.onchange = keep(async () => {
@@ -333,7 +350,9 @@ function startStandalone() {
   if (params.get("player")) isGM = false;
   if (params.get("picks")) sheet.picks = params.get("picks").split("|");
   if (params.get("hidden")) sheet.hidden = params.get("hidden").split("|");
-  if (params.get("used")) sheet.used = params.get("used").split("|");
+  if (params.get("used")) gear.used = params.get("used").split("|");
+  if (params.get("destroyed")) gear.destroyed = params.get("destroyed").split("|");
+  if (params.get("spent")) gear.spent = Object.fromEntries(params.get("spent").split("|").map((x) => x.split("=")).map(([k, v]) => [k, Number(v)]));
   if (params.get("tmpl")) sheet.templates = params.get("tmpl").split("|");
   if (params.get("dark")) document.documentElement.dataset.mode = "DARK";
   render();
@@ -349,6 +368,7 @@ if (window.parent === window) {
     if (itemId) {
       const [it] = await OBR.scene.items.getItems([itemId]);
       item = it ?? null;
+      gear = readGear(item);
       if (item && data) sheet = sheetForItem(data, item);
       showTier = sheet.tier || 1;
       // GM opening a sheet saves the guess, so players see the same class/tier.
@@ -358,6 +378,7 @@ if (window.parent === window) {
         if (!next) { OBR.popover.close(POPOVER_ID); return; }
         const changed = JSON.stringify(next.metadata) !== JSON.stringify(item.metadata) || tokenName(next) !== tokenName(item);
         item = next;
+        gear = readGear(item);
         if (changed) {
           const focused = document.activeElement;
           if (focused && focused.matches("input[type=number]")) return; // don't clobber typing
