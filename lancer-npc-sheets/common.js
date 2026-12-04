@@ -7,7 +7,8 @@
 
 export const ID = "ringbearer-npc-sheets";
 export const DATA_KEY = `${ID}/data`;
-export const SHEET_KEY = `${ID}/npc`; // item metadata: { cls, tier, templates[], picks[], gruntType }
+export const SHEET_KEY = `${ID}/npc`; // item metadata: { cls, tier, templates[], picks[], hidden[], gruntType }
+// Destroyed / Limited / Recharge state is on the token at "ringbearer-gear/state" (see gear-state.js).
 export const POPOVER_ID = `${ID}/sheet`;
 export const TRACKERS_KEY = "com.owl-trackers/trackers";
 export const TEMPLATE_NAMES = ["Veteran", "Ultra"];
@@ -79,7 +80,7 @@ export function sheetForItem(data, item) {
 }
 
 function defaults() {
-  return { cls: null, tier: 1, templates: [], picks: [], hidden: [], used: [], gruntType: null };
+  return { cls: null, tier: 1, templates: [], picks: [], hidden: [], gruntType: null };
 }
 
 // ---------- text → HTML ----------
@@ -126,13 +127,10 @@ export function renderFeature(f, tier, opts = {}) {
   const hide = opts.pickable && opts.picked
     ? `<label class="pick hide" title="Hide this from players"><input type="checkbox" data-hide="${esc(opts.key)}" ${opts.hidden ? "checked" : ""}/> Hidden</label>`
     : "";
-  const rc = opts.recharge;
-  const rcHTML = !rc ? ""
-    : rc.editable
-      ? `<button class="rc${rc.used ? " used" : ""}" data-use="${esc(rc.key)}" title="${rc.used ? `Used. Recharges on ${rc.n}+; click to mark ready` : "Ready. Click to mark used"}">${rc.used ? `Used · ${rc.n}+` : "Ready"}</button>`
-      : `<span class="rc${rc.used ? " used" : ""}">${rc.used ? `Used · ${rc.n}+` : "Ready"}</span>`;
-  return `<article class="feat${opts.picked ? " picked" : ""}${opts.hidden ? " secret" : ""}${rc?.used ? " spent" : ""}">
-    <header><span class="fname">${esc(f.name)}</span><span class="ctl">${rcHTML}${hide}${toggle}</span></header>
+  const g = opts.gear ?? {};
+  return `<article class="feat${opts.picked ? " picked" : ""}${opts.hidden ? " secret" : ""}${g.cls ? ` ${g.cls}` : ""}">
+    <header><span class="fname">${esc(f.name)}</span><span class="ctl">${hide}${toggle}</span></header>
+    ${g.bar ?? ""}
     ${tags ? `<div class="tags">${tags}</div>` : ""}
     ${body ? `<div class="body">${body}</div>` : ""}
   </article>`;

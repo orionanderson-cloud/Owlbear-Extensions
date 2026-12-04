@@ -40,11 +40,18 @@ the rest fold away.
 Numbers like `3/4/5` show only the current tier's value in red (hover for all three). Pick **All** to
 see every tier.
 
-Abilities with **Recharge N+** have a green **Ready** badge. Click it when the NPC uses the ability
-and it turns to **Used · 5+** (the text dims). At the start of the NPC's turn, click **Roll recharge**:
-it rolls one d6 for the NPC, checks it against every used ability, marks the ones that recharged as Ready,
-and shows the result.
-Players see the Ready/Used state but can't change it.
+**Destroyed weapons and systems, Limited charges and Recharge** (shown on the cards; the GM taps, players see the state):
+- Weapons and systems have a **Destroy** button. A destroyed one gets a red striped header and a DESTROYED badge;
+  tap **Repair** to undo. Traits, reactions and Indestructible gear can't be destroyed.
+- **Limited N** systems show their charges as dots. Tap **Use charge** to spend one, **+** to give one back.
+- **Recharge N+** abilities show **Ready · 5+**. Tap it when the NPC uses the ability and it turns to **Used · 5+**.
+  At the start of the NPC's turn, tap **Roll recharge** in the strip above the systems: one d6 for the NPC against
+  every used ability, the ones that recharge become Ready, and the result is shown.
+- **Full repair** (tap twice) repairs everything, restores every charge and readies every Recharge ability.
+
+This is saved on the token at `ringbearer-gear/state`, shared with Lancer Pilot Import's mech sheet, Lancer Attack
+(which greys out destroyed, empty or used options and spends charges when it attacks) and the Structure & Stress roller.
+Recharge marks saved by NPC Sheets 1.3 carry over.
 
 The sheet stays open while you play; close it with the ✕.
 
@@ -76,4 +83,5 @@ When you open a sheet, the guessed class and tier are saved on the token, so pla
 - `sheet.html/js`: the sheet
 - `action.html/js`: the top-left popover (load data, browse classes)
 - `common.js`, `style.css`: shared code and styles
+- `gear-state.js`: destroyed / Limited / Recharge state on the token, shared with the other Lancer extensions (same file in each)
 - `vendor/obr-sdk.js`: Owlbear Rodeo SDK 3.1.0, bundled so there's no build step

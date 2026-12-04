@@ -10,6 +10,14 @@ Imports pilots and mechs from **Comp/Con** and puts them on tokens:
 - A **Mech sheet** (right-click the token): stats, frame traits, core system, weapons with damage/range/tags,
   systems, talents, core bonuses, skill triggers and pilot gear, with the rules text. Trackers can be changed from the sheet.
 
+- **Destroyed gear, Limited charges and Recharge** on the Mech sheet: every weapon and system has a **Destroy** /
+  **Repair** button (not Indestructible ones), **Limited** gear shows its charges as dots with **Use charge** and **+**
+  (mech gear gets the +1 per 2 ENG bonus; pilot gear doesn't), and **Recharge N+** gear has a Ready/Used button.
+  The strip at the top of the sheet has **Roll recharge** (one d6 against every used ability) and **Full repair**
+  (tap twice: repairs everything, restores charges, readies Recharge). Anyone in the room can use these, like the trackers.
+  Saved on the token at `ringbearer-gear/state`, shared with Lancer NPC Sheets, Lancer Attack and the Structure & Stress roller.
+  Limited gear whose count is a roll (Prototype Weapon's "Limited 2d6") shows no charges unless Comp/Con's export gives a count.
+
 Owl Trackers must be installed and on in the room.
 
 ## 1. Host it (same repo as the other extensions)
@@ -42,8 +50,9 @@ Pilots are kept in that browser, so you load them again only when the build chan
   - Trailing numbers and anything in brackets are ignored. The token's label counts too.
 - Or pick a mech in a pilot's dropdown and **Apply to selected** to give it to any selected token.
 
-**Starting values**: *Full* (default) sets HP and Repairs full, Heat 0, Structure and Stress full, Core Power ready.
-*Keep the token's current values* keeps damage already marked. *Comp/Con's current values* uses what Comp/Con saved.
+**Starting values**: *Full* (default) sets HP and Repairs full, Heat 0, Structure and Stress full, Core Power ready,
+and repairs all gear, restores Limited charges and readies Recharge.
+*Keep the token's current values* keeps damage already marked. *Comp/Con's current values* uses what Comp/Con saved (including which weapons and systems are destroyed).
 
 **After a level-up or a new loadout**: load the new export, then **Update every token from these pilots**.
 Every token in the scene with that pilot gets the new build; its current HP, Heat and so on are kept.
@@ -77,6 +86,7 @@ in a v2 export get a name but no rules text or bonuses, and an LCP frame there h
 - `sheet.html/js`: the mech sheet
 - `pilot.js`: reads Comp/Con exports, works out stats, fetches share codes
 - `common.js`, `style.css`: shared code (token matching, Owl Trackers) and styles
+- `gear-state.js`: destroyed / Limited / Recharge state on the token, shared with the other Lancer extensions (same file in each)
 - `data/lancer-core.json`: core book data from massif-press/lancer-data (GPL-3.0), stats and rules text only
 - `tools/build_core_data.py`: rebuilds that file from lancer-data
 - `vendor/obr-sdk.js`: Owlbear Rodeo SDK 3.1.0, bundled so there's no build step
