@@ -55,14 +55,13 @@ Conditions are marked with the **Marked!** extension. When a turn ends (End turn
 else's turn while one is running), whoever ended it gets a small dialog listing the Marked! labels on
 that token, with a checkbox each:
 
-- **Remove ticked** takes the ticked labels off, **Remove all** takes them all off, **Keep all** (or Esc)
-  leaves them.
-- **Impaired, Jammed, Stunned, Slowed, Blinded** and **Weakened** start ticked. Any other label is listed unticked.
-- **Lock On, Hidden, Invisible, Grappled** and **Exposed** are never offered, since they very rarely end
-  with the turn.
-- Both lists can be edited in the pencil settings.
-- No labels to offer on the token, no dialog. Undo, Next round and taking a token off the list don't count as a
-  turn ending.
+- Every label starts ticked, including custom ones you make in Marked!. **Done** takes the ticked
+  labels off. Unticked labels stay on, and you won't be asked about them on that token again until the
+  label is taken off and put back. **Not now** (or Esc) changes nothing and asks again next turn.
+- **Lock On, Hidden, Invisible, Grappled, Exposed** and **Prone** are never offered, since they very
+  rarely end with the turn. Edit that list in the pencil settings.
+- No labels to offer on the token, no dialog. Undo, Next round and taking a token off the list don't
+  count as a turn ending.
 - Switch it off in the pencil settings. Owl Trackers counters (Burn, Overshield...) aren't touched.
 
 The fight is saved in the scene, so every map keeps its own list and round. Deleted tokens drop off

@@ -25,14 +25,10 @@ export const SIDE_LABEL = { pc: "PCs", npc: "Enemies" };
 // "mark": how the token's Owl Trackers "Can Act" checkbox follows the tracker.
 //   canact = ticked while it has activations left this round (unticked when it starts its last turn); off.
 // askMarks: when a turn ends, ask the person who ended it whether to remove the token's Marked! labels.
-// tickMarks: labels that start ticked in that dialog (they usually end with the turn); others start unticked.
-// skipMarks: labels the dialog never offers (they very rarely end with the turn).
-export const DEFAULT_TICK_MARKS = "Impaired, Jammed, Stunned, Slowed, Blinded, Weakened";
-export const DEFAULT_SKIP_MARKS = "Lock On, Hidden, Invisible, Grappled, Exposed";
-export const DEFAULT_SETTINGS = {
-  mark: "canact", refreshReactions: true, askMarks: true,
-  tickMarks: DEFAULT_TICK_MARKS, skipMarks: DEFAULT_SKIP_MARKS,
-};
+// skipMarks: labels the dialog never offers (they very rarely end with the turn). Every other label,
+// including custom ones made in Marked!, is offered and starts ticked.
+export const DEFAULT_SKIP_MARKS = "Lock On, Hidden, Invisible, Grappled, Exposed, Prone";
+export const DEFAULT_SETTINGS = { mark: "canact", refreshReactions: true, askMarks: true, skipMarks: DEFAULT_SKIP_MARKS };
 
 // NPCs that take more than one turn a round (NPCs Rebaked / Enhanced Combat).
 const MULTI_TURN_CLASSES = { "contract killer": 2, train: 2 };
@@ -72,7 +68,6 @@ export function readSettings(roomMetadata) {
     mark: s.mark === "off" ? "off" : "canact",
     refreshReactions: s.refreshReactions !== false,
     askMarks: s.askMarks !== false,
-    tickMarks: typeof s.tickMarks === "string" ? s.tickMarks.slice(0, 500) : DEFAULT_TICK_MARKS,
     skipMarks: typeof s.skipMarks === "string" ? s.skipMarks.slice(0, 500) : DEFAULT_SKIP_MARKS,
   };
 }
@@ -296,6 +291,9 @@ export function refreshReactions(item, what = { overwatch: true, reactions: true
 // which is what Marked! itself does when you toggle a label off.
 
 export const MARK_DIRECTION_KEY = "com.battle-system.mark/direction";
+// Set on a label's PATH when it was unticked (kept) in the end-of-turn dialog: don't ask about it again.
+// Taking the label off and putting it back makes a new PATH without the flag, so it's asked about again.
+export const MARK_KEPT_KEY = `${ID}/kept`;
 
 export function isMarkOn(item, tokenId) {
   return !!item && item.type === "PATH" && item.attachedTo === tokenId
@@ -306,7 +304,7 @@ const nameList = (list) => String(list ?? "").split(/[,\n]/).map(norm).filter(Bo
 
 /**
  * Labels on a token: [{ name, ids }] (a name can appear twice if it was added from two directions).
- * Labels named in skipMarks (comma-separated) are left out.
+ * Labels named in skipMarks (comma-separated), and labels kept earlier in the dialog, are left out.
  */
 export function marksOn(items, tokenId, skipMarks = "") {
   const skip = nameList(skipMarks);
@@ -314,14 +312,9 @@ export function marksOn(items, tokenId, skipMarks = "") {
   for (const i of items) {
     if (!isMarkOn(i, tokenId)) continue;
     const name = String(i.name ?? "").trim() || "(unnamed label)";
-    if (skip.includes(norm(name))) continue;
+    if (skip.includes(norm(name)) || i.metadata?.[MARK_KEPT_KEY]) continue;
     if (!byName.has(name)) byName.set(name, []);
     byName.get(name).push(i.id);
   }
   return [...byName].map(([name, ids]) => ({ name, ids })).sort((a, b) => a.name.localeCompare(b.name));
-}
-
-/** Should this label start ticked for removal? tickMarks is a comma-separated list of names. */
-export function tickedByDefault(name, tickMarks) {
-  return nameList(tickMarks).includes(norm(name));
 }

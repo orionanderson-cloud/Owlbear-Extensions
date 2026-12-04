@@ -2,7 +2,7 @@ import OBR from "./vendor/obr-sdk.js";
 import {
   SETTINGS_KEY, SIDE_LABEL, readState, readSettings, remaining, nextSide, roundOver,
   startTurn, endTurn, refundActivation, spendActivation, setMax, setSide, setFirst,
-  nextRound, resetCombat, removeEntry, emptyState, endedTurn, marksOn, DEFAULT_TICK_MARKS, DEFAULT_SKIP_MARKS,
+  nextRound, resetCombat, removeEntry, emptyState, endedTurn, marksOn, DEFAULT_SKIP_MARKS,
 } from "./state.js";
 import { update, addItems, isToken } from "./store.js";
 
@@ -223,27 +223,23 @@ OBR.onReady(async () => {
     $("mark").value = settings.mark;
     $("refresh").checked = settings.refreshReactions;
     $("askMarks").checked = settings.askMarks;
-    $("tickMarks").value = settings.tickMarks;
     $("skipMarks").value = settings.skipMarks;
-    $("tickMarks").disabled = $("skipMarks").disabled = !settings.askMarks;
+    $("skipMarks").disabled = !settings.askMarks;
   };
   showSettings();
-  OBR.room.onMetadataChange((md) => { settings = readSettings(md); if (!["tickMarks", "skipMarks"].includes(document.activeElement?.id)) showSettings(); });
+  OBR.room.onMetadataChange((md) => { settings = readSettings(md); if (document.activeElement?.id !== "skipMarks") showSettings(); });
   const saveSettings = () => OBR.room.setMetadata({
     [SETTINGS_KEY]: {
       mark: $("mark").value,
       refreshReactions: $("refresh").checked,
       askMarks: $("askMarks").checked,
-      tickMarks: $("tickMarks").value.trim(),
       skipMarks: $("skipMarks").value.trim(),
     },
   }).then(() => setStatus("Settings saved.", "ok")).catch((e) => setStatus(String(e?.message ?? e), "err"));
   $("mark").onchange = saveSettings;
   $("refresh").onchange = saveSettings;
-  $("askMarks").onchange = () => { $("tickMarks").disabled = $("skipMarks").disabled = !$("askMarks").checked; saveSettings(); };
-  $("tickMarks").onchange = saveSettings;
+  $("askMarks").onchange = () => { $("skipMarks").disabled = !$("askMarks").checked; saveSettings(); };
   $("skipMarks").onchange = saveSettings;
-  $("tickMarks").placeholder = DEFAULT_TICK_MARKS;
   $("skipMarks").placeholder = DEFAULT_SKIP_MARKS;
 
   OBR.scene.onMetadataChange((md) => { state = readState(md); render(); });

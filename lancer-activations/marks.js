@@ -1,6 +1,6 @@
 // End-of-turn dialog: offers to take Marked! labels off the token whose turn just ended.
 import OBR from "./vendor/obr-sdk.js";
-import { readSettings, marksOn, tickedByDefault } from "./state.js";
+import { readSettings, marksOn, MARK_KEPT_KEY } from "./state.js";
 
 const MODAL_ID = "ringbearer-activations/marks";
 const $ = (id) => document.getElementById(id);
@@ -14,12 +14,17 @@ function setStatus(text, kind = "") {
   $("status").className = kind;
 }
 
-async function remove(ids) {
-  if (!ids.length) return close();
+/** Take the ticked labels off, and flag the unticked ones so they aren't asked about again. */
+async function finish(removeIds, keepIds) {
   for (const b of document.querySelectorAll("button")) b.disabled = true;
   try {
+    if (keepIds.length) {
+      await OBR.scene.items.updateItems(keepIds, (drafts) => {
+        for (const d of drafts) d.metadata[MARK_KEPT_KEY] = true;
+      });
+    }
     // Deleting the label's PATH also deletes its text and counter (they're attached to it).
-    await OBR.scene.items.deleteItems(ids);
+    if (removeIds.length) await OBR.scene.items.deleteItems(removeIds);
     close();
   } catch (err) {
     setStatus(`Couldn't remove: ${err?.message ?? err}`, "err");
@@ -50,16 +55,16 @@ OBR.onReady(async () => {
     const box = document.createElement("input");
     box.type = "checkbox";
     box.dataset.index = String(n);
-    box.checked = tickedByDefault(m.name, settings.tickMarks);
+    box.checked = true;
     label.append(box, m.name);
     li.appendChild(label);
     list.appendChild(li);
   }
 
-  const ticked = () => [...list.querySelectorAll("input:checked")].flatMap((b) => marks[Number(b.dataset.index)].ids);
-  $("remove").onclick = () => remove(ticked());
-  $("all").onclick = () => remove(marks.flatMap((m) => m.ids));
-  $("keep").onclick = close;
+  const ids = (checked) => [...list.querySelectorAll("input")]
+    .filter((b) => b.checked === checked).flatMap((b) => marks[Number(b.dataset.index)].ids);
+  $("remove").onclick = () => finish(ids(true), ids(false));
+  $("skip").onclick = close;
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
   $("remove").focus();
 });
