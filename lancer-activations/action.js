@@ -44,7 +44,7 @@ async function askAboutMarks(tokenId) {
   if (count === 0) return;
   const url = new URL("marks.html", import.meta.url);
   url.searchParams.set("token", tokenId);
-  let width = 360, height = Math.min(420, 150 + 34 * count);
+  let width = 360, height = Math.min(440, 185 + 34 * count);
   try {
     width = Math.min(width, (await OBR.viewport.getWidth()) - 16);
     height = Math.min(height, (await OBR.viewport.getHeight()) - 40);
