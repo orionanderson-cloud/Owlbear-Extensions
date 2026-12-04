@@ -1,0 +1,16 @@
+{
+  "name": "Lancer Attack",
+  "version": "1.2.1",
+  "manifest_version": 1,
+  "author": "Orion",
+  "description": "Lancer attacks: tap your mech, tap the target, pick a weapon or Invade, roll, and apply damage to Owl Trackers.",
+  "icon": "https://orionanderson-cloud.github.io/Owlbear-Extensions/lancer-attack/icon.svg",
+  "background_url": "https://orionanderson-cloud.github.io/Owlbear-Extensions/lancer-attack/background.html",
+  "action": {
+    "title": "Lancer Attack",
+    "icon": "https://orionanderson-cloud.github.io/Owlbear-Extensions/lancer-attack/icon.svg",
+    "popover": "https://orionanderson-cloud.github.io/Owlbear-Extensions/lancer-attack/action.html",
+    "height": 520,
+    "width": 340
+  }
+}
