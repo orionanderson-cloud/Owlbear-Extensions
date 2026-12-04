@@ -27,7 +27,7 @@ export const SIDE_LABEL = { pc: "PCs", npc: "Enemies" };
 // askMarks: when a turn ends, ask the person who ended it whether to remove the token's Marked! labels.
 // tickMarks: labels that start ticked in that dialog (they usually end with the turn); others start unticked.
 // skipMarks: labels the dialog never offers (they very rarely end with the turn).
-export const DEFAULT_TICK_MARKS = "Impaired, Jammed, Stunned, Slowed, Blinded";
+export const DEFAULT_TICK_MARKS = "Impaired, Jammed, Stunned, Slowed, Blinded, Weakened";
 export const DEFAULT_SKIP_MARKS = "Lock On, Hidden, Invisible, Grappled, Exposed";
 export const DEFAULT_SETTINGS = {
   mark: "canact", refreshReactions: true, askMarks: true,

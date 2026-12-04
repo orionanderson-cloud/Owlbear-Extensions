@@ -57,7 +57,7 @@ that token, with a checkbox each:
 
 - **Remove ticked** takes the ticked labels off, **Remove all** takes them all off, **Keep all** (or Esc)
   leaves them.
-- **Impaired, Jammed, Stunned, Slowed** and **Blinded** start ticked. Any other label is listed unticked.
+- **Impaired, Jammed, Stunned, Slowed, Blinded** and **Weakened** start ticked. Any other label is listed unticked.
 - **Lock On, Hidden, Invisible, Grappled** and **Exposed** are never offered, since they very rarely end
   with the turn.
 - Both lists can be edited in the pencil settings.
