@@ -26,7 +26,12 @@ The zip holds the files with no folder around them, so Windows "Extract All" can
 ## 2. Add an aura
 
 - Select a token and open **Lancer Auras** from the top-left, or right-click the token > **Auras**.
-- **+ Add aura**, then set its name, range, colour, style (filled, outline, dashed) and opacity.
+- **+ Add aura**, then set its name, range, colour, style and opacity. Styles:
+  - **Filled**, **Outline**, **Dashed outline**: plain hex areas.
+  - **Bubble (force field)**: a glassy sphere look, with a bright rim glowing inward and a highlight streak.
+  - **Smoke / dust cloud**: a haze that thickens toward the middle, soft drifting puffs and dust specks, with
+    a faint dashed line on the true edge (the puffs spill a little past it). Grey and tan swatches suit smoke and dust.
+  Opacity sets how strong the body of the effect is.
 - GM: tick **GM only** to hide an aura from players (you still see it faded).
 - **Size:** leave on Auto or pick ½, 1, 2, 3, 4. For Size 2+ a faint dashed outline shows which hexes
   the token occupies (untick **Outline occupied hexes** to hide it).
@@ -39,6 +44,7 @@ they're in the room, otherwise by the GM, so each one is only drawn once.
 
 - `manifest.json`: what Owlbear reads to install it
 - `background.html/js`: works out footprints and keeps the aura shapes attached to tokens
+- `styles.js`: how each aura style is drawn (bubble and smoke are built from several layered shapes)
 - `hexmath.js`: grid maths, Lancer footprints by Size, aura areas and outlines
 - `action.html/js`, `style.css`: the popover for editing a token's auras
 - `shared.js`: keys and defaults

@@ -1,6 +1,6 @@
 {
   "name": "Lancer Auras",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "manifest_version": 1,
   "author": "Orion",
   "description": "Hex auras that follow tokens and measure from a Lancer token's real space (Size 2 = 3-hex triangle, Size 3 = 7 hexes).",
