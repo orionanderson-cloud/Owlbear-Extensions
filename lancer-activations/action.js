@@ -2,7 +2,7 @@ import OBR from "./vendor/obr-sdk.js";
 import {
   SETTINGS_KEY, SIDE_LABEL, readState, readSettings, remaining, nextSide, roundOver,
   startTurn, endTurn, refundActivation, spendActivation, setMax, setSide, setFirst,
-  nextRound, resetCombat, removeEntry, emptyState,
+  nextRound, resetCombat, removeEntry, emptyState, endedTurn, marksOn, DEFAULT_SKIP_MARKS,
 } from "./state.js";
 import { update, addItems, isToken } from "./store.js";
 
@@ -12,6 +12,8 @@ let editing = false;
 let state = emptyState();
 let items = new Map();
 let confirmClear = null;
+let settings = readSettings(null);
+const MARKS_MODAL = "ringbearer-activations/marks";
 
 function setStatus(text, kind = "") {
   $("status").textContent = text;
@@ -24,11 +26,30 @@ const canAct = (entry) => isGM || entry.side === "pc";
 /** Apply an action to the shared state; the change listener redraws. */
 async function act(fn) {
   try {
-    state = await update(fn);
+    let before = null;
+    state = await update((s) => { before = s; return fn(s); });
     render();
+    const ended = endedTurn(before, state);
+    if (ended) await askAboutMarks(ended);
   } catch (err) {
     setStatus(String(err?.message ?? err), "err");
   }
+}
+
+/** A turn just ended in this browser: if the token wears Marked! labels, ask whether to take them off. */
+async function askAboutMarks(tokenId) {
+  if (!settings.askMarks) return;
+  const all = await OBR.scene.items.getItems();
+  const count = marksOn(all, tokenId, settings.skipMarks).length;
+  if (count === 0) return;
+  const url = new URL("marks.html", import.meta.url);
+  url.searchParams.set("token", tokenId);
+  let width = 360, height = Math.min(440, 185 + 34 * count);
+  try {
+    width = Math.min(width, (await OBR.viewport.getWidth()) - 16);
+    height = Math.min(height, (await OBR.viewport.getHeight()) - 40);
+  } catch { /* defaults */ }
+  await OBR.modal.open({ id: MARKS_MODAL, url: url.href, width, height });
 }
 
 function button(label, onClick, opts = {}) {
@@ -197,14 +218,29 @@ OBR.onReady(async () => {
   isGM = (await OBR.player.getRole()) === "GM";
   OBR.player.onChange((p) => { const gm = p.role === "GM"; if (gm !== isGM) { isGM = gm; render(); } });
 
-  const settings = readSettings(await OBR.room.getMetadata());
-  $("mark").value = settings.mark;
-  $("refresh").checked = settings.refreshReactions;
+  settings = readSettings(await OBR.room.getMetadata());
+  const showSettings = () => {
+    $("mark").value = settings.mark;
+    $("refresh").checked = settings.refreshReactions;
+    $("askMarks").checked = settings.askMarks;
+    $("skipMarks").value = settings.skipMarks;
+    $("skipMarks").disabled = !settings.askMarks;
+  };
+  showSettings();
+  OBR.room.onMetadataChange((md) => { settings = readSettings(md); if (document.activeElement?.id !== "skipMarks") showSettings(); });
   const saveSettings = () => OBR.room.setMetadata({
-    [SETTINGS_KEY]: { mark: $("mark").value, refreshReactions: $("refresh").checked },
+    [SETTINGS_KEY]: {
+      mark: $("mark").value,
+      refreshReactions: $("refresh").checked,
+      askMarks: $("askMarks").checked,
+      skipMarks: $("skipMarks").value.trim(),
+    },
   }).then(() => setStatus("Settings saved.", "ok")).catch((e) => setStatus(String(e?.message ?? e), "err"));
   $("mark").onchange = saveSettings;
   $("refresh").onchange = saveSettings;
+  $("askMarks").onchange = () => { $("skipMarks").disabled = !$("askMarks").checked; saveSettings(); };
+  $("skipMarks").onchange = saveSettings;
+  $("skipMarks").placeholder = DEFAULT_SKIP_MARKS;
 
   OBR.scene.onMetadataChange((md) => { state = readState(md); render(); });
   OBR.scene.items.onChange((list) => { loadItems(list); render(); });

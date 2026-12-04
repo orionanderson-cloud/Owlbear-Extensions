@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>End of turn</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body class="dialog">
+<main>
+  <div>
+    <h1 id="title">End of turn</h1>
+    <div class="muted">Ticked labels come off. Unticked ones stay, and you won't be asked about them on this token again unless they're taken off and put back.</div>
+  </div>
+  <ul class="marks" id="marks"></ul>
+  <div id="status"></div>
+  <div class="actions">
+    <button id="skip" title="Change nothing; ask again next turn">Not now</button>
+    <button id="remove" class="primary">Done</button>
+  </div>
+</main>
+<script type="module" src="marks.js"></script>
+</body>
+</html>

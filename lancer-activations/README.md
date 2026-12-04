@@ -49,6 +49,21 @@ When a turn starts, the token's **Overwatch** and pink **reaction** checkboxes c
 
 Switch this off in the pencil settings if you'd rather do it by hand.
 
+## Conditions at the end of a turn
+
+Conditions are marked with the **Marked!** extension. When a turn ends (End turn, or starting someone
+else's turn while one is running), whoever ended it gets a small dialog listing the Marked! labels on
+that token, with a checkbox each:
+
+- Every label starts ticked, including custom ones you make in Marked!. **Done** takes the ticked
+  labels off. Unticked labels stay on, and you won't be asked about them on that token again until the
+  label is taken off and put back. **Not now** (or Esc) changes nothing and asks again next turn.
+- **Lock On, Hidden, Invisible, Grappled, Exposed** and **Prone** are never offered, since they very
+  rarely end with the turn. Edit that list in the pencil settings.
+- No labels to offer on the token, no dialog. Undo, Next round and taking a token off the list don't
+  count as a turn ending.
+- Switch it off in the pencil settings. Owl Trackers counters (Burn, Overshield...) aren't touched.
+
 The fight is saved in the scene, so every map keeps its own list and round. Deleted tokens drop off
 the list by themselves.
 
