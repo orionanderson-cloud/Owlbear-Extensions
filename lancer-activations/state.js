@@ -24,7 +24,10 @@ export const SIDE_LABEL = { pc: "PCs", npc: "Enemies" };
 
 // "mark": how the token's Owl Trackers "Can Act" checkbox follows the tracker.
 //   canact = ticked while it has activations left this round (unticked when it starts its last turn); off.
-export const DEFAULT_SETTINGS = { mark: "canact", refreshReactions: true };
+// askMarks: when a turn ends, ask the person who ended it whether to remove the token's Marked! labels.
+// keepMarks: labels that start unticked in that dialog (they usually outlast a turn).
+export const DEFAULT_KEEP_MARKS = "Lock On, Prone, Hidden, Invisible, Exposed";
+export const DEFAULT_SETTINGS = { mark: "canact", refreshReactions: true, askMarks: true, keepMarks: DEFAULT_KEEP_MARKS };
 
 // NPCs that take more than one turn a round (NPCs Rebaked / Enhanced Combat).
 const MULTI_TURN_CLASSES = { "contract killer": 2, train: 2 };
@@ -63,6 +66,8 @@ export function readSettings(roomMetadata) {
   return {
     mark: s.mark === "off" ? "off" : "canact",
     refreshReactions: s.refreshReactions !== false,
+    askMarks: s.askMarks !== false,
+    keepMarks: typeof s.keepMarks === "string" ? s.keepMarks.slice(0, 500) : DEFAULT_KEEP_MARKS,
   };
 }
 
@@ -178,6 +183,21 @@ export function spendActivation(state, id) {
   return patch(state, id, (x) => ({ ...x, used: x.used + 1 }));
 }
 
+/**
+ * Whose turn just ended between two states, or null. A turn ends when it stops being the
+ * running one and the character is still in the fight. Not a turn end: undo (activation given
+ * back), taking the token off the list, and starting the next round or restarting combat.
+ */
+export function endedTurn(before, after) {
+  const id = before?.active;
+  if (!id || after?.active === id) return null;
+  const was = before.entries.find((e) => e.id === id);
+  const now = after?.entries?.find((e) => e.id === id);
+  if (!was || !now) return null;
+  if (after.round !== before.round || now.used < was.used) return null;
+  return id;
+}
+
 export function setMax(state, id, max) {
   return patch(state, id, (x) => ({ ...x, max: clampInt(max, 0, 9, x.max) }));
 }
@@ -260,4 +280,36 @@ export function refreshReactions(item, what = { overwatch: true, reactions: true
     return { ...t, checked: false };
   });
   return changed ? next : null;
+}
+
+// ---------- Marked! labels ----------
+//
+// Marked! (Battle-System) draws each label as a PATH item attached to the token, named after the
+// label, with metadata "com.battle-system.mark/direction" = 601..604 (Top/Bottom/Right/Left). The
+// label text and its counter are attached to that PATH, so deleting the PATH removes the whole label,
+// which is what Marked! itself does when you toggle a label off.
+
+export const MARK_DIRECTION_KEY = "com.battle-system.mark/direction";
+
+export function isMarkOn(item, tokenId) {
+  return !!item && item.type === "PATH" && item.attachedTo === tokenId
+    && [601, 602, 603, 604].includes(item.metadata?.[MARK_DIRECTION_KEY]);
+}
+
+/** Labels on a token: [{ name, ids }] (a name can appear twice if it was added from two directions). */
+export function marksOn(items, tokenId) {
+  const byName = new Map();
+  for (const i of items) {
+    if (!isMarkOn(i, tokenId)) continue;
+    const name = String(i.name ?? "").trim() || "(unnamed label)";
+    if (!byName.has(name)) byName.set(name, []);
+    byName.get(name).push(i.id);
+  }
+  return [...byName].map(([name, ids]) => ({ name, ids })).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Should this label start ticked for removal? keepMarks is a comma-separated list of names. */
+export function tickedByDefault(name, keepMarks) {
+  const keep = String(keepMarks ?? "").split(/[,\n]/).map(norm).filter(Boolean);
+  return !keep.includes(norm(name));
 }

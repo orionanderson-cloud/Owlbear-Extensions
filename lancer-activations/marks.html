@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>End of turn</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body class="dialog">
+<main>
+  <div>
+    <h1 id="title">End of turn</h1>
+    <div class="muted">Remove any of these labels? Ticked ones come off.</div>
+  </div>
+  <ul class="marks" id="marks"></ul>
+  <div id="status"></div>
+  <div class="actions">
+    <button id="keep">Keep all</button>
+    <button id="all">Remove all</button>
+    <button id="remove" class="primary">Remove ticked</button>
+  </div>
+</main>
+<script type="module" src="marks.js"></script>
+</body>
+</html>

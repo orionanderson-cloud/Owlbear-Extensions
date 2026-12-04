@@ -66,3 +66,23 @@ label.check { display: flex; gap: 6px; align-items: flex-start; }
 #status { min-height: 1em; font-size: 12px; }
 #status.ok { color: var(--ok); } #status.err { color: var(--err); }
 [hidden] { display: none !important; }
+input[type="text"] {
+  font: inherit; color: var(--fg); background: var(--field); border: 1px solid var(--line);
+  border-radius: 8px; padding: 4px 6px; width: 100%; margin-top: 3px;
+}
+input[type="text"]:disabled { opacity: 0.5; }
+
+/* End-of-turn "remove labels?" dialog (marks.html) */
+body.dialog { height: 100vh; }
+body.dialog main {
+  height: 100%; background: var(--paper, #fff); border-radius: 12px; padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+:root[data-mode="DARK"] body.dialog main { background: var(--paper, #222639); }
+body.dialog h1 { white-space: normal; }
+ul.marks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; flex: 1; }
+ul.marks label { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+ul.marks label:hover { background: var(--field); }
+ul.marks input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+body.dialog .actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+body.dialog .actions button { padding: 7px 12px; font-size: 14px; }
