@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Structure &amp; Stress</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<main>
+  <header>
+    <h1>Structure &amp; Stress</h1>
+    <button id="settingsBtn" class="icon" title="Tables and settings" aria-label="Settings" hidden>⚙</button>
+  </header>
+
+  <div id="settings" hidden>
+    <label>PCs roll on
+      <select data-table="pc"></select>
+    </label>
+    <label>NPCs roll on
+      <select data-table="npc"></select>
+    </label>
+    <label>Ultras roll on
+      <select data-table="ultra"></select>
+    </label>
+    <label>Roll by itself
+      <select id="autoRoll">
+        <option value="off">Never: someone taps Roll</option>
+        <option value="npc">NPCs and Ultras</option>
+        <option value="all">Everyone</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="openPanel" /> Open this panel for the GM when a check comes in</label>
+  </div>
+
+  <section>
+    <h2>To roll <span id="openCount" class="count"></span></h2>
+    <ul id="open" class="cards"></ul>
+    <div id="none" class="muted">Nothing to roll. Checks show up here when a token loses Structure or Stress.</div>
+  </section>
+
+  <section>
+    <div class="row between">
+      <h2>Results</h2>
+      <button id="clearDone" class="small" hidden>Clear</button>
+    </div>
+    <ul id="done" class="cards"></ul>
+  </section>
+  <div id="status" class="muted"></div>
+</main>
+<script type="module" src="action.js"></script>
+</body>
+</html>
