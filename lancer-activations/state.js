@@ -25,9 +25,14 @@ export const SIDE_LABEL = { pc: "PCs", npc: "Enemies" };
 // "mark": how the token's Owl Trackers "Can Act" checkbox follows the tracker.
 //   canact = ticked while it has activations left this round (unticked when it starts its last turn); off.
 // askMarks: when a turn ends, ask the person who ended it whether to remove the token's Marked! labels.
-// keepMarks: labels that start unticked in that dialog (they usually outlast a turn).
-export const DEFAULT_KEEP_MARKS = "Lock On, Prone, Hidden, Invisible, Exposed";
-export const DEFAULT_SETTINGS = { mark: "canact", refreshReactions: true, askMarks: true, keepMarks: DEFAULT_KEEP_MARKS };
+// tickMarks: labels that start ticked in that dialog (they usually end with the turn); others start unticked.
+// skipMarks: labels the dialog never offers (they very rarely end with the turn).
+export const DEFAULT_TICK_MARKS = "Impaired, Jammed, Stunned, Slowed, Blinded";
+export const DEFAULT_SKIP_MARKS = "Lock On, Hidden, Invisible, Grappled, Exposed";
+export const DEFAULT_SETTINGS = {
+  mark: "canact", refreshReactions: true, askMarks: true,
+  tickMarks: DEFAULT_TICK_MARKS, skipMarks: DEFAULT_SKIP_MARKS,
+};
 
 // NPCs that take more than one turn a round (NPCs Rebaked / Enhanced Combat).
 const MULTI_TURN_CLASSES = { "contract killer": 2, train: 2 };
@@ -67,7 +72,8 @@ export function readSettings(roomMetadata) {
     mark: s.mark === "off" ? "off" : "canact",
     refreshReactions: s.refreshReactions !== false,
     askMarks: s.askMarks !== false,
-    keepMarks: typeof s.keepMarks === "string" ? s.keepMarks.slice(0, 500) : DEFAULT_KEEP_MARKS,
+    tickMarks: typeof s.tickMarks === "string" ? s.tickMarks.slice(0, 500) : DEFAULT_TICK_MARKS,
+    skipMarks: typeof s.skipMarks === "string" ? s.skipMarks.slice(0, 500) : DEFAULT_SKIP_MARKS,
   };
 }
 
@@ -296,20 +302,26 @@ export function isMarkOn(item, tokenId) {
     && [601, 602, 603, 604].includes(item.metadata?.[MARK_DIRECTION_KEY]);
 }
 
-/** Labels on a token: [{ name, ids }] (a name can appear twice if it was added from two directions). */
-export function marksOn(items, tokenId) {
+const nameList = (list) => String(list ?? "").split(/[,\n]/).map(norm).filter(Boolean);
+
+/**
+ * Labels on a token: [{ name, ids }] (a name can appear twice if it was added from two directions).
+ * Labels named in skipMarks (comma-separated) are left out.
+ */
+export function marksOn(items, tokenId, skipMarks = "") {
+  const skip = nameList(skipMarks);
   const byName = new Map();
   for (const i of items) {
     if (!isMarkOn(i, tokenId)) continue;
     const name = String(i.name ?? "").trim() || "(unnamed label)";
+    if (skip.includes(norm(name))) continue;
     if (!byName.has(name)) byName.set(name, []);
     byName.get(name).push(i.id);
   }
   return [...byName].map(([name, ids]) => ({ name, ids })).sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/** Should this label start ticked for removal? keepMarks is a comma-separated list of names. */
-export function tickedByDefault(name, keepMarks) {
-  const keep = String(keepMarks ?? "").split(/[,\n]/).map(norm).filter(Boolean);
-  return !keep.includes(norm(name));
+/** Should this label start ticked for removal? tickMarks is a comma-separated list of names. */
+export function tickedByDefault(name, tickMarks) {
+  return nameList(tickMarks).includes(norm(name));
 }

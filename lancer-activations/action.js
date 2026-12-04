@@ -2,7 +2,7 @@ import OBR from "./vendor/obr-sdk.js";
 import {
   SETTINGS_KEY, SIDE_LABEL, readState, readSettings, remaining, nextSide, roundOver,
   startTurn, endTurn, refundActivation, spendActivation, setMax, setSide, setFirst,
-  nextRound, resetCombat, removeEntry, emptyState, endedTurn, marksOn, DEFAULT_KEEP_MARKS,
+  nextRound, resetCombat, removeEntry, emptyState, endedTurn, marksOn, DEFAULT_TICK_MARKS, DEFAULT_SKIP_MARKS,
 } from "./state.js";
 import { update, addItems, isToken } from "./store.js";
 
@@ -40,7 +40,7 @@ async function act(fn) {
 async function askAboutMarks(tokenId) {
   if (!settings.askMarks) return;
   const all = await OBR.scene.items.getItems();
-  const count = marksOn(all, tokenId).length;
+  const count = marksOn(all, tokenId, settings.skipMarks).length;
   if (count === 0) return;
   const url = new URL("marks.html", import.meta.url);
   url.searchParams.set("token", tokenId);
@@ -223,24 +223,28 @@ OBR.onReady(async () => {
     $("mark").value = settings.mark;
     $("refresh").checked = settings.refreshReactions;
     $("askMarks").checked = settings.askMarks;
-    $("keepMarks").value = settings.keepMarks;
-    $("keepMarks").disabled = !settings.askMarks;
+    $("tickMarks").value = settings.tickMarks;
+    $("skipMarks").value = settings.skipMarks;
+    $("tickMarks").disabled = $("skipMarks").disabled = !settings.askMarks;
   };
   showSettings();
-  OBR.room.onMetadataChange((md) => { settings = readSettings(md); if (document.activeElement !== $("keepMarks")) showSettings(); });
+  OBR.room.onMetadataChange((md) => { settings = readSettings(md); if (!["tickMarks", "skipMarks"].includes(document.activeElement?.id)) showSettings(); });
   const saveSettings = () => OBR.room.setMetadata({
     [SETTINGS_KEY]: {
       mark: $("mark").value,
       refreshReactions: $("refresh").checked,
       askMarks: $("askMarks").checked,
-      keepMarks: $("keepMarks").value.trim(),
+      tickMarks: $("tickMarks").value.trim(),
+      skipMarks: $("skipMarks").value.trim(),
     },
   }).then(() => setStatus("Settings saved.", "ok")).catch((e) => setStatus(String(e?.message ?? e), "err"));
   $("mark").onchange = saveSettings;
   $("refresh").onchange = saveSettings;
-  $("askMarks").onchange = () => { $("keepMarks").disabled = !$("askMarks").checked; saveSettings(); };
-  $("keepMarks").onchange = saveSettings;
-  $("keepMarks").placeholder = DEFAULT_KEEP_MARKS;
+  $("askMarks").onchange = () => { $("tickMarks").disabled = $("skipMarks").disabled = !$("askMarks").checked; saveSettings(); };
+  $("tickMarks").onchange = saveSettings;
+  $("skipMarks").onchange = saveSettings;
+  $("tickMarks").placeholder = DEFAULT_TICK_MARKS;
+  $("skipMarks").placeholder = DEFAULT_SKIP_MARKS;
 
   OBR.scene.onMetadataChange((md) => { state = readState(md); render(); });
   OBR.scene.items.onChange((list) => { loadItems(list); render(); });

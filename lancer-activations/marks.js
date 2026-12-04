@@ -37,7 +37,7 @@ OBR.onReady(async () => {
   const settings = readSettings(await OBR.room.getMetadata());
   const items = await OBR.scene.items.getItems();
   const token = items.find((i) => i.id === tokenId);
-  marks = marksOn(items, tokenId);
+  marks = marksOn(items, tokenId, settings.skipMarks);
   if (!token || marks.length === 0) return close();
 
   const name = (token.text?.plainText || token.name || "This character").trim();
@@ -50,7 +50,7 @@ OBR.onReady(async () => {
     const box = document.createElement("input");
     box.type = "checkbox";
     box.dataset.index = String(n);
-    box.checked = tickedByDefault(m.name, settings.keepMarks);
+    box.checked = tickedByDefault(m.name, settings.tickMarks);
     label.append(box, m.name);
     li.appendChild(label);
     list.appendChild(li);

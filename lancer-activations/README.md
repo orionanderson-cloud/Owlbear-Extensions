@@ -57,9 +57,11 @@ that token, with a checkbox each:
 
 - **Remove ticked** takes the ticked labels off, **Remove all** takes them all off, **Keep all** (or Esc)
   leaves them.
-- Labels start ticked, since most temporary conditions last until the end of the turn. Labels named in
-  the pencil settings start unticked instead (default: Lock On, Prone, Hidden, Invisible, Exposed).
-- No labels on the token, no dialog. Undo, Next round and taking a token off the list don't count as a
+- **Impaired, Jammed, Stunned, Slowed** and **Blinded** start ticked. Any other label is listed unticked.
+- **Lock On, Hidden, Invisible, Grappled** and **Exposed** are never offered, since they very rarely end
+  with the turn.
+- Both lists can be edited in the pencil settings.
+- No labels to offer on the token, no dialog. Undo, Next round and taking a token off the list don't count as a
   turn ending.
 - Switch it off in the pencil settings. Owl Trackers counters (Burn, Overshield...) aren't touched.
 
